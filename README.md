@@ -50,6 +50,13 @@ You need: a Windows PC, NCAA Football 14 for PS3 with TheFloridaMan's FCS mod in
 To update, download the newest FCS-online.exe and run it again. Everything it replaces is backed up first, in
 `%LOCALAPPDATA%\ncaa-bridge`.
 
+### On a real PS3 (HEN or CFW)
+
+Use the [FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest). It patches your own
+`EBOOT.BIN` with the same game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a
+roster save, for you to copy back to the console. Steps are in its
+[README](https://github.com/ericfox5/fcs-ps3-patcher#readme). Online leagues are RPCS3 only.
+
 ## Join a league
 
 1. Run **FCS-online.exe** (see [Install](#install)) and choose **2. Join an online league**. Type the address your
