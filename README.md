@@ -46,8 +46,8 @@ You need: a Windows PC and RPCS3 (tested with version 0.0.29, build 15767) with 
    join code (see [Join a league](#join-a-league)); leave it empty to play offline. Click **Install**.
 5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where the FCS mod was in the game list.
 
-**What FCS.exe downloads:** the game data, about 6.2 GB, from this repository's
-[data-2.0.0 release](https://github.com/ericfox5/fcs-mod-companion/releases/tag/data-2.0.0). You do not need to
+**What FCS.exe downloads:** the game data, about 6.0 GB, from this repository's
+[data-2.0.1 release](https://github.com/ericfox5/fcs-mod-companion/releases/tag/data-2.0.1). You do not need to
 download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
 where it left off. The game itself needs about 11 GB of free space. The downloaded files are not needed to play and
 may be deleted afterwards.
