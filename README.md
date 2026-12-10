@@ -1,12 +1,12 @@
 # FCS Online Dynasty
 
-Play **NCAA Football 14 Online Dynasty** again, with TheFloridaMan's FCS mod. One person in the league runs a small
-server on their PC that stands in for EA's old online service; everyone else connects to it from RPCS3. A league
-website at **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and
-news update every time the league advances a week.
+**FCS Football 2.0** is NCAA Football 14 with the FCS teams, built from TheFloridaMan's FCS mod on Fang's 14Forever
+engine, for RPCS3. It brings back **Online Dynasty**: leagues play on a shared league server, so nobody has to run
+one at home. A league website at **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings,
+rosters, stats, recruiting and news update every time the league advances a week.
 
 <p align="center">
-  <a href="https://github.com/ericfox5/fcs-mod-companion/releases/latest"><img alt="Download FCS-online.exe" src="https://img.shields.io/github/v/release/ericfox5/fcs-mod-companion?label=Download%20FCS-online.exe&style=for-the-badge&color=145a33"></a>
+  <a href="https://github.com/ericfox5/fcs-mod-companion/releases/latest"><img alt="Download FCS.exe" src="https://img.shields.io/github/v/release/ericfox5/fcs-mod-companion?label=Download%20FCS.exe&style=for-the-badge&color=145a33"></a>
 </p>
 
 <p align="center">
@@ -20,56 +20,87 @@ news update every time the league advances a week.
 
 ## What you get
 
-- **Online Dynasty works again.** Create a league, join it, play your games and advance weeks, just like before EA shut
-  the servers down.
+- **138 teams with 2026 rosters**, 90 players a team, and the FCS playoffs, on Fang's 14Forever engine. The roster and
+  crash fixes are built into the game, so there are no RPCS3 patches to turn on. You do not need to install 14Forever.
+- **Online Dynasty works again.** Create a dynasty, join one, play your games and advance weeks, just like before EA
+  shut the servers down.
 - **A league website.** Every member gets an account on [fcs-mod.online](https://fcs-mod.online) with the league's
   schedule, scores, rankings, rosters, depth charts, player stats, awards, recruiting boards and news stories.
 - **Your own playbook.** Shape your team's book on the site (formations from any stock book, the sets and plays you
-  want, in your order, and plays you draw yourself). The site's game sim uses it at once; your console gets it with the
-  next FCS-online release.
-- **90-man rosters.** Teams carry 90 players during the season (up to 99 in the offseason, then cut back to 90),
-  instead of the game's usual 70. 70 still dress for each game.
-- **The 2026 FCS roster**, with up to 90 real players per team.
-- **Fixes for the FCS mod:** jersey #0, a crash when the season rolls over, a freeze at "generating recruits" caused by
-  long snappers, and stand-in uniforms for teams whose uniforms the mod doesn't include yet (without them, games
-  involving those teams crash).
+  want, in your order, and plays you draw yourself). The site's game sim uses it at once.
+- **Create-A-Player** in Team Management, with every FCS school and any jersey number from 0 to 99.
+- **The Walter Payton Award** instead of the Heisman in the end-of-season popup, goals and promises.
 
 <p align="center"><img src="docs/img/site-league.jpg" alt="A league page on fcs-mod.online: this week's games, a news story and last week's scores" width="90%"></p>
 
 ## Install
 
-You need: a Windows PC, NCAA Football 14 for PS3 with TheFloridaMan's FCS mod installed in **RPCS3 version 0.0.29
-(build 15767)**. Newer RPCS3 versions crash when a game starts loading.
+You need: a Windows PC and RPCS3 (tested with version 0.0.29, build 15767) with your own NCAA Football 14
+(BLUS31159), its 1.02 update, and TheFloridaMan's FCS mod installed.
 
 1. Close RPCS3.
-2. Download **FCS-online.exe** from the [latest release](https://github.com/ericfox5/fcs-mod-companion/releases/latest)
+2. Download **FCS.exe** from the [latest release](https://github.com/ericfox5/fcs-mod-companion/releases/latest)
    and double-click it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Press **Enter** to choose **1. Install or update**, and **Enter** again to use the RPCS3 folder it finds.
-4. Start the game and load the roster **ROSTER-FCS2026**.
+3. Click **Next**, choose **No, this is a fresh install**, and click **Next** again.
+4. Check the RPCS3 folder it found (or click **Browse...** to choose it). To play in an online league, paste your
+   join code (see [Join a league](#join-a-league)); leave it empty to play offline. Click **Install**.
+5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where the FCS mod was in the game list.
 
-To update, download the newest FCS-online.exe and run it again. Everything it replaces is backed up first, in
-`%LOCALAPPDATA%\ncaa-bridge`.
+**What FCS.exe downloads:** the game data, about 6.2 GB, from this repository's
+[data-2.0.0 release](https://github.com/ericfox5/fcs-mod-companion/releases/tag/data-2.0.0). You do not need to
+download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
+where it left off. The game itself needs about 11 GB of free space. The downloaded files are not needed to play and
+may be deleted afterwards.
+
+**Backups and your saves:** everything FCS.exe replaces is copied first to `%LOCALAPPDATA%\fcs-football\backups`.
+Rosters and dynasties from FCS 1.0 and from the FCS mod do not load in 2.0, so FCS.exe moves your BLUS31159 saves
+aside before it installs. To go back to the FCS mod and your old saves, run FCS.exe again and choose **Restore**.
 
 ### On a real PS3 (HEN or CFW)
 
-Use the [FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest). It patches your own
-`EBOOT.BIN` with the same game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a
-roster save, for you to copy back to the console. Steps are in its
-[README](https://github.com/ericfox5/fcs-ps3-patcher#readme). Online leagues are RPCS3 only.
+FCS Football 2.0 is for RPCS3; the PS3 version is updated separately. For now, the
+[FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest) patches your own `EBOOT.BIN` with
+the FCS 1.0 game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a roster save, for
+you to copy back to the console. Steps are in its [README](https://github.com/ericfox5/fcs-ps3-patcher#readme).
 
 ## Join a league
 
-1. Run **FCS-online.exe** (see [Install](#install)) and choose **2. Join an online league**. Type the address your
-   league's host gives you. It installs everything **1. Install or update** does, then points RPCS3 at the league.
-2. In RPCS3, open **Configuration → RPCN → Create Account**. Use any email and the token your host gives you, then
-   press **Test**.
-3. Start the game and go to **Online Dynasty** to join your league's dynasty.
-4. Sign up at [fcs-mod.online](https://fcs-mod.online) and send your username to the commissioner.
+1. Sign up at [fcs-mod.online](https://fcs-mod.online). Your account page has your join code.
+2. Run **FCS.exe**, paste the join code into **League join code** on the Destination page, and click **Install**.
+   If FCS Football is already installed, this only writes your sign-in and the league's network settings.
+3. Start FCS Football in RPCS3 and choose **Online Dynasty**. There is no PSN or RPCN sign-in.
 
-Run the newest FCS-online.exe again whenever there's a new release. It updates what changed, and it backs up each
-file before changing it.
+Everyone in a dynasty needs FCS 2.0, installed with FCS.exe. FCS 1.0 and 2.0 players cannot share an online dynasty.
+
+## Known limits
+
+- FCS Football 2.0 is for RPCS3. The PS3 version is updated separately.
+- The ESPN "Heisman Winner" page keeps its old name.
+- Advancing the off-season one stage at a time can stop from the second off-season on. Advance straight to
+  Pre-Season and answer Yes instead.
+- Southern's stadium has Alabama Crimson Tide signs on the wall, and its Play Now offense is called Alabama. This
+  comes from the FCS mod and is the same in FCS 1.0.
+
+## FCS 1.0 (FCS-online.exe)
+
+Leagues that play on the FCS mod itself use **FCS-online.exe**, the 1.0 add-on, from the
+[v1.0.6 release](https://github.com/ericfox5/fcs-mod-companion/releases/tag/v1.0.6). It needs RPCS3 version 0.0.29
+(build 15767) and keeps its backups in `%LOCALAPPDATA%\ncaa-bridge`. It adds these game patches to RPCS3 and turns
+them on; every player in a 1.0 league needs them. FCS.exe 2.0 needs none of them.
+
+| Patch | What it does |
+|---|---|
+| FCS mod: preseason All-Conference crash fix | Stops the crash at "Generating All-Americans" when a season rolls over |
+| Online Dynasty: commissioner of up to 5 dynasties | Lets one person run up to five online dynasties |
+| FCS mod: jersey #0 | Lets players wear #0 |
+| FCS mod: Create-a-Player and Edit Player any jersey number | Lets you pick any number from 0 to 99 for a player, even one a teammate already wears |
+| FCS mod: 100-player rosters (and its capacity, player table and offseason parts) | 90-man rosters everywhere: the Rosters screen, new dynasties, games and the offseason |
+| FCS mod: long snapper recruiting fix | Stops the freeze at "generating recruits" |
+| FCS mod: generic opponents host | In Custom Schedules, games against the generic teams can be home or away |
 
 ## Host a league
+
+Most leagues use the shared server and need none of this. To run a league server of your own (FCS 1.0):
 
 1. Install [Node.js](https://nodejs.org) 20 or newer and Git, then:
    ```
@@ -89,20 +120,6 @@ file before changing it.
    It builds `installer\dist\FCS-online.exe` and uploads it with the install guide (`installer\RELEASE.md`) as
    the release notes. `npm run build:installer -- --roster "<save folder>"` only builds it.
 
-## Game patches
-
-FCS-online.exe adds these to RPCS3 and turns them on. They are needed by every player in the league.
-
-| Patch | What it does |
-|---|---|
-| FCS mod: preseason All-Conference crash fix | Stops the crash at "Generating All-Americans" when a season rolls over |
-| Online Dynasty: commissioner of up to 5 dynasties | Lets one person run up to five online dynasties |
-| FCS mod: jersey #0 | Lets players wear #0 |
-| FCS mod: Create-a-Player and Edit Player any jersey number | Lets you pick any number from 0 to 99 for a player, even one a teammate already wears |
-| FCS mod: 100-player rosters (and its capacity, player table and offseason parts) | 90-man rosters everywhere: the Rosters screen, new dynasties, games and the offseason |
-| FCS mod: long snapper recruiting fix | Stops the freeze at "generating recruits" |
-| FCS mod: generic opponents host | In Custom Schedules, games against the generic teams can be home or away |
-
 ## For developers
 
 - `npm test` runs the tests. `cd worker && npx wrangler dev` runs the website locally.
@@ -111,7 +128,7 @@ FCS-online.exe adds these to RPCS3 and turns them on. They are needed by every p
 
 | Folder | What's in it |
 |---|---|
-| `installer/` | FCS-online.exe |
+| `installer/` | FCS-online.exe (FCS 1.0) |
 | `spike/blaze/server/` | the league server |
 | `spike/blaze/tools/` | patch generators and the uniform editor |
 | `bridge/` | syncs each league's data to the website and sends website edits back to the game |
@@ -120,6 +137,13 @@ FCS-online.exe adds these to RPCS3 and turns them on. They are needed by every p
 
 Game data, saves and anything taken from the game's files stay out of this repository. The patches are generated
 from your own copy of the game.
+
+## Credits
+
+- FCS Football 2.0 is built on Fang's 14Forever engine, used and shared with his permission. 14Forever is built on
+  College Football Revamped.
+- FCS mod work by TheFloridaMan and the Reborn Sports teams: the FCS teams, uniforms and art come from the FCS mod by
+  TheFloridaManCustoms, used with permission.
 
 ---
 
