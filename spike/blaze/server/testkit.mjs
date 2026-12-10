@@ -2,6 +2,7 @@
 // Nothing here touches the real league: every server gets its own NCAA_PRIVATE and HOME (so the bridge config and its
 // token are never read) and ports picked by the OS.
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import os from 'node:os';
 import net from 'node:net';
 import http from 'node:http';
@@ -20,17 +21,34 @@ export const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function freePort() { const s = net.createServer(); s.listen(0, '127.0.0.1'); await once(s, 'listening'); const p = s.address().port; await new Promise((r) => s.close(r)); return p; }
 export async function freeUdpPort() { const s = dgram.createSocket('udp4'); s.bind(0, '127.0.0.1'); await once(s, 'listening'); const p = s.address().port; await new Promise((r) => s.close(r)); return p; }
 // A port that is free for TCP and for UDP (the QoS service binds both). On Windows a port can be free for TCP and still
-// be refused for UDP (reserved ranges), so both are tried.
+// be refused for UDP: Hyper-V and WSL reserve whole blocks of 100 or more ports for one protocol only (netsh int ipv4
+// show excludedportrange protocol=udp). Windows also hands out free ports in sequence, so once the TCP counter is inside
+// a block reserved for UDP every next port it gives is refused too (a full test run moves the counter quickly; seen
+// 2026-12-09: 50 tries in a row, all refused). After a few of those, ports are picked at random below the dynamic range
+// (49152 and up on Windows), where the OS counters never are.
+const bindsTcp = (p) => new Promise((resolve) => {
+  const s = net.createServer(); s.once('error', () => resolve(false));
+  s.listen(p, '127.0.0.1', () => s.close(() => resolve(true)));
+});
+const bindsUdp = (p) => new Promise((resolve) => {
+  const u = dgram.createSocket('udp4');
+  u.once('error', () => { try { u.close(); } catch { /* never bound */ } resolve(false); });
+  u.bind(p, '127.0.0.1', () => u.close(() => resolve(true)));
+});
 export async function freeDualPort() {
-  for (let i = 0; i < 50; i++) {
-    const p = await freePort();
-    const u = dgram.createSocket('udp4');
-    const ok = await new Promise((resolve) => { u.once('error', () => resolve(false)); u.bind(p, '127.0.0.1', () => resolve(true)); });
-    await new Promise((r) => { try { u.close(r); } catch { r(); } });
-    if (ok) return p;
+  for (let i = 0; i < 200; i++) {
+    const p = i < 5 ? await freePort() : 20000 + crypto.randomInt(29000);
+    if ((i < 5 || await bindsTcp(p)) && await bindsUdp(p)) return p;
   }
   throw new Error('no port free for both TCP and UDP');
 }
+// A request the server refuses before it has read the whole body: the reply and the close go out while the client is
+// still sending, the client's next bytes reach a closed socket, and the server's side answers with a TCP reset. When
+// the reset arrives before the client has read the reply, Windows drops the reply and the client sees ECONNRESET
+// (seen in full parallel test runs, 2026-12-09, about one run in ten). For such a request either outcome is the
+// refusal; the status is checked whenever the reply does arrive. statusOrReset takes a fetch promise.
+export const isReset = (e) => [e?.code, e?.cause?.code].some((c) => c === 'ECONNRESET' || c === 'EPIPE');
+export const statusOrReset = (p) => p.then((r) => r.status, (e) => { if (isReset(e)) return 'reset'; throw e; });
 export const ticket = (n) => Buffer.concat([MAGIC, Buffer.alloc(64, n)]);
 export const player = (userId, onlineId, n, extra = {}) => ({ userId, onlineId, ticketSha256: digest(ticket(n)), joinDynasties: [], disabled: false, ...extra });
 export async function until(check, { timeoutMs = 8000, stepMs = 50, what = 'condition' } = {}) {

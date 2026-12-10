@@ -18,7 +18,7 @@ export const RETAIN: { va: number; original: number; replacement: number };
 export function nid(name: string): number;
 export function jump(at: number, target: number, link?: boolean): number;
 export function checkProfile(profile: unknown): { userId: number; onlineId: string; ticket: Buffer; issuedMs: number; expiresMs: number };
-export function extractTemplate(elf: Buffer): AdapterTemplate;
+export function extractTemplate(elf: Buffer, other?: { sha256: string; codeVa: number; codeLimit: number; stateVa: number } | null): AdapterTemplate;
 export function checkTemplate(template: unknown): AdapterTemplate;
 export function assemble(template: AdapterTemplate, profile: AdapterProfile): AdapterAssembly;
 export function adapterWords(template: AdapterTemplate, profile: AdapterProfile): [number, number][];

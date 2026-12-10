@@ -6,7 +6,7 @@ import net from 'node:net';
 import path from 'node:path';
 import { cloudSettings, createAdvertiser, siteSettings, ConfigError } from './cloud-config.mjs';
 import { MSG } from './packet.mjs';
-import { tmpDir, freePort, serverEnv, startServer, blazeClient, fakeSite, ticket, player, until, sleep } from './testkit.mjs';
+import { tmpDir, freePort, serverEnv, startServer, blazeClient, fakeSite, ticket, player, until, sleep, statusOrReset } from './testkit.mjs';
 
 const TOKEN = 'test-bridge-token-not-a-real-one';
 const reg = (...players) => ({ version: 1, generatedAt: new Date().toISOString(), players });
@@ -108,7 +108,7 @@ test('cloud mode: site-synced registry, forged tickets refused, live revocation,
     assert.equal((await up(`http://127.0.0.1:${lockerPort}/locker/upload?cid=__proto__&cap=x`, 'x')).status, 403);
     assert.equal((await up(`http://127.0.0.1:${lockerPort}/locker/upload?cid=..%2F..%2Fx&cap=x`, 'x')).status, 403);
     assert.equal((await fetch(`http://127.0.0.1:${lockerPort}/locker/download?cid=${cid}`)).status, 403);
-    assert.equal((await up(info.UURL, Buffer.alloc(1024 * 1024 + 4096, 7))).status, 413); // over NCAA_MAX_UPLOAD_MB
+    assert.ok([413, 'reset'].includes(await statusOrReset(up(info.UURL, Buffer.alloc(1024 * 1024 + 4096, 7))))); // over NCAA_MAX_UPLOAD_MB
     assert.equal((await up(info.UURL, 'saved dynasty')).status, 200);
     assert.equal(await (await fetch(info.GURL)).text(), 'saved dynasty');
     assert.equal((await b.call(20, 8, (w) => w.int('CID', cid))).type, ERR); // not B's file, no shared dynasty

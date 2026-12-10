@@ -111,3 +111,14 @@ test('public dynasties are searchable and joinable',()=>{
   assert(!canReadContent(pubFile,b,s.dynasties));
   assert(!canReadSharedContent(privFile,b,s.dynasties));
 });
+// FCS online round 2026-12-09 (C5): IncrementGamesStarted (43) came from every console game and was refused. The
+// server keeps nothing for it; a member may send it for its own game of the current week only.
+test('IncrementGamesStarted: a member\'s own game this week only',()=>{
+  assert(authorizeDod(43,{DYID:8,TEAM:2,HTID:2,ATID:7,GMWK:3},b,store,file));
+  assert(authorizeDod(43,{DYID:8,TEAM:2,HTID:7,ATID:2,GMWK:3},b,store,file));
+  assert(!authorizeDod(43,{DYID:8,TEAM:1,HTID:1,ATID:7,GMWK:3},b,store,file),'another member\'s team');
+  assert(!authorizeDod(43,{DYID:8,TEAM:2,HTID:5,ATID:7,GMWK:3},b,store,file),'a game the team is not in');
+  assert(!authorizeDod(43,{DYID:8,TEAM:2,HTID:2,ATID:7,GMWK:4},b,store,file),'another week');
+  assert(!authorizeDod(43,{DYID:9,TEAM:2,HTID:2,ATID:7,GMWK:0},b,store,file),'not a member');
+  assert(!authorizeDod(43,{DYID:8,TEAM:2,HTID:2,ATID:7,GMWK:3},null,store,file));
+});

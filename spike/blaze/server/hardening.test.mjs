@@ -7,7 +7,7 @@ import http from 'node:http';
 import path from 'node:path';
 import dgram from 'node:dgram';
 import { once, EventEmitter } from 'node:events';
-import { tmpDir, freePort, freeDualPort, freeUdpPort, serverEnv, startServer, ticket, player, sleep, HERE } from './testkit.mjs';
+import { tmpDir, freePort, freeDualPort, freeUdpPort, serverEnv, startServer, ticket, player, sleep, statusOrReset, HERE } from './testkit.mjs';
 
 // state and logs of anything imported below go to a temp folder, never the real private/ directory
 const DIR = tmpDir('hardening');
@@ -124,7 +124,7 @@ test('Sports World in registry mode: every request is tied to the signed-in play
     // no token: nothing but the sign-in answers, and an upload is refused before its body is read
     assert.equal((await call(null, 'GET', '/easw/media_content;full')).status, 401);
     assert.equal((await call('f'.repeat(48), 'GET', '/easw/media_content;full')).status, 401);
-    assert.equal((await call(null, 'POST', '/easw/personas/800001/sku/NCA14PS3/media', Buffer.alloc(1024 * 1024))).status, 401);
+    assert.ok([401, 'reset'].includes(await statusOrReset(call(null, 'POST', '/easw/personas/800001/sku/NCA14PS3/media', Buffer.alloc(1024 * 1024)))));
 
     // A uploads while naming B's persona in the path: the media is A's
     const xml = '<create_media type="MEDIA_CONTAINER" slot="1"><name>Recap</name><description>d</description><attributes><attribute key="CONTAINER_GROUP" value="5"/></attributes></create_media>';
@@ -153,7 +153,7 @@ test('Sports World in registry mode: every request is tied to the signed-in play
     assert.equal((await fetch(uri.replace(/k=.{4}/, 'k=0000'))).status, 403);
 
     // an upload over the size cap is refused; a broken path does not take the server down
-    assert.equal((await call(ta, 'POST', '/easw/personas/800001/sku/NCA14PS3/media', Buffer.alloc(3 * 1024 * 1024))).status, 413);
+    assert.ok([413, 'reset'].includes(await statusOrReset(call(ta, 'POST', '/easw/personas/800001/sku/NCA14PS3/media', Buffer.alloc(3 * 1024 * 1024)))));
     assert.ok([400, 500].includes((await call(ta, 'GET', '/easw/%E0%A4%A')).status));
 
     // revoked in the registry: the token stops working at once

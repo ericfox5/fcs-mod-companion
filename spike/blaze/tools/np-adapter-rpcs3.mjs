@@ -79,8 +79,12 @@ export function checkProfile(profile) {
 }
 
 // ---- build PC: the addresses, from the stock decrypted 1.02 executable ------------------------------------------------
-export function extractTemplate(elf) {
-  if (sha256(elf).toString('hex') !== INPUT_SHA256) throw new Error('Unsupported or modified input ELF');
+// `other` (installer/build-league.mjs): another build of the same 1.02 program (the 14Forever-engine FCS program),
+// named by its sha256, with the places for the code and the state given: { sha256, codeVa, codeLimit, stateVa }.
+// Everything else (call sites, import stubs, the pending-flag word) is found and checked the same way.
+export function extractTemplate(elf, other = null) {
+  const inputSha256 = other ? other.sha256 : INPUT_SHA256;
+  if (sha256(elf).toString('hex') !== inputSha256) throw new Error('Unsupported or modified input ELF');
   const u16 = (o) => elf.readUInt16BE(o), u32 = (o) => elf.readUInt32BE(o), u64 = (o) => Number(elf.readBigUInt64BE(o));
   const segs = [];
   for (let i = 0; i < u16(56); i++) {
@@ -105,13 +109,13 @@ export function extractTemplate(elf) {
   }
   const stub = (lib, name) => { const v = imports.get(`${lib}:${nid(name)}`); if (v === undefined) throw new Error(`import ${name} not found`); return v; };
   const rx = segs.find((s) => s.flags & 1), rw = segs.find((s) => s.flags & 2);
-  const codeVa = (rx.va + rx.size + 15) & ~15, stateVa = (rw.va + rw.memory + 15) & ~15;
+  const codeVa = other ? other.codeVa : (rx.va + rx.size + 15) & ~15, stateVa = other ? other.stateVa : (rw.va + rw.memory + 15) & ~15;
   if (stateVa + STATE_SIZE >= 0x10000000) throw new Error('unexpected data placement');
   // RPCS3 maps both segments in 64 KB pages: the code must end before the RX segment's page run does (and before the RW
   // segment starts), the state inside the RW segment's last page
   const page = (v) => Math.ceil(v / 0x10000) * 0x10000;
-  const codeLimit = Math.min(rw.va, page(rx.va + rx.memory));
-  if (stateVa + STATE_SIZE > page(rw.va + rw.memory)) throw new Error('state does not fit the RW segment page run');
+  const codeLimit = other ? other.codeLimit : Math.min(rw.va, page(rx.va + rx.memory));
+  if (!other && stateVa + STATE_SIZE > page(rw.va + rw.memory)) throw new Error('state does not fit the RW segment page run');
   const stubs = new Map(HOOKS.map(([name]) => [stub('sceNp', `sceNpManager${name}`), name]));
   const sites = Object.fromEntries(HOOKS.map(([name]) => [name, []]));
   for (const s of segs) {
@@ -128,7 +132,7 @@ export function extractTemplate(elf) {
   }
   for (const [name, count] of HOOKS) if (sites[name].length !== count) throw new Error(`Unexpected ${name} caller count: ${sites[name].length}`);
   if (u32(offset(RETAIN.va)) !== RETAIN.original) throw new Error('Request pending flag original differs');
-  return { format: 1, titleId: 'BLUS31159', version: '01.02', inputSha256: INPUT_SHA256, codeVa, codeLimit, stateVa,
+  return { format: 1, titleId: 'BLUS31159', version: '01.02', inputSha256, codeVa, codeLimit, stateVa,
     rtcClock: stub('cellRtc', 'cellRtcGetCurrentClock'), rtcTick: stub('cellRtc', 'cellRtcGetTick'),
     stubs: Object.fromEntries([...stubs].map(([va, name]) => [name, va])), sites };
 }

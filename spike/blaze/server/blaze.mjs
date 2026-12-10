@@ -28,6 +28,7 @@ import { startSupersimPoller } from './supersim.mjs';
 import { LOCKER, handleLocker, startLockerHttp, configureLockerAuth, getContent, revokeSessionCapabilities } from './locker.mjs';
 import { startEaswHttp, setLoginIdentity, configureEaswAuth } from './easw.mjs';
 import { startWireSync } from './wire.mjs';
+import { localizeAll } from './strings.mjs';
 
 const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i === -1 ? dflt : process.argv[i + 1]; };
 let cfg, PORT, QOS_PORT, HTTP_PORT, EASW_PORT, advQos, advHttp, BIND, LAN, EASW_ON, SUPERSIM_ON, BLAZE_TLS;
@@ -378,7 +379,7 @@ function handle(sock, p, body) {
     switch (p.command) {
       case 1: return reply(sock, p, (w) => w.stringMap('CONF', clientConfig(String(body.CFID ?? ''))), `(${body.CFID}: ${Object.keys(clientConfig(String(body.CFID ?? ''))).length} keys)`);
       case 2: return reply(sock, p, (w) => w.int('STIM', Math.floor(Date.now() / 1000)));
-      case 4: { const ids = body.LSID?.items ?? []; return reply(sock, p, (w) => w.stringMap('SMAP', Object.fromEntries(ids.map((id) => [id, id]))), `(${ids.length} strings)`); }
+      case 4: { const ids = body.LSID?.items ?? []; return reply(sock, p, (w) => w.stringMap('SMAP', localizeAll(ids)), `(${ids.length} strings)`); } // strings.mjs: our wording for the ids EA's server used to translate
       case 5: return reply(sock, p, telemetry);
       case 7: return reply(sock, p, preAuth, '(preAuth)');
       case 8: return reply(sock, p, postAuth, '(postAuth)');

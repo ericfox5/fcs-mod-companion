@@ -182,6 +182,30 @@ export function matchesDynastyQuery(d, body) {
   }
   return true;
 }
+// The join update carries no password (joinDynasty does), so a dynasty with one is open to it only after the password
+// was given in this session (CheckDynastyPassword); nothing here counts as a password guess.
+function mayStartJoin(d, session) {
+  const members = membersOf(d);
+  if (!members.length || isRemovedMember(d, session?.userId) || members.length >= maxHumans(d)) return false;
+  if (hasPassword(d) && !passwordProven(d, session)) return false;
+  if (isPublicDynasty(d)) return true;
+  return !!session?.leagueAuthenticated && session.joinDynasties?.includes(d.id);
+}
+function authorizeJoinUpdate(command, body, session, d, did, content) {
+  if (!mayStartJoin(d, session)) return false;
+  const upd = activeUpdate(d);
+  const mine = !!upd && upd.byUser === session.userId;
+  if (upd && !mine) return false; // somebody is updating: the joiner waits, and never takes a lock over
+  if (command === 56) return Number(body.UPDT) === 4;
+  if (!mine || upd.updt !== 4) return false;
+  if (command === 12) return true; // the table name was checked above
+  if (Number(body.UPDT) !== 4) return false;
+  if (Number(body.FID)) {
+    const c = content(Number(body.FID));
+    if (!c || c.owner !== session.userId || (c.group && c.group.id !== did)) return false;
+  }
+  return true;
+}
 const reads = new Set([4,5,11,19,20,21,23,25,26,41,46,47,48,49,50,51,52,53,54,55,58,59,61,62,63,64,69,70,71,76,77,83,93,107]);
 const commissioner = new Set([3,8,14,27,29,32,44,67,68,72,80,81,86,87,88,89,90,91,103]);
 export function authorizeDod(command, body, session, store, content) {
@@ -201,8 +225,15 @@ export function authorizeDod(command, body, session, store, content) {
   // CheckDynastyPassword: anyone who can see the dynasty may try its password (guesses are counted and slowed).
   if (command === 100) return canSeeInSearch(d, session, session.userId);
   // Public dynasties can be previewed before join; one with a password only after the password was given.
-  // Writes stay member-only.
-  if (!me) return reads.has(command) && mayPreviewDynasty(d, session, session.userId);
+  // Writes stay member-only, with one exception the game itself needs: someone who joins with a coach they created
+  // sends that coach before joinDynasty, as StartDynastyUpdate UPDT 4 -> sendTableUpdate -> EndDynastyUpdate UPDT 4
+  // (refusing it was "A server error occurred" at the end of the join, 2026-12-08). Whoever may join may send that
+  // one kind of update while nobody else holds the lock. The rows are kept apart from the league's tables (dod.mjs
+  // stores a non-commissioner's rows under dynasty-member-tables/<did>/<user>), under the same storage limits.
+  if (!me) {
+    if ([12,56,57].includes(command)) return authorizeJoinUpdate(command, body, session, d, did, content);
+    return reads.has(command) && mayPreviewDynasty(d, session, session.userId);
+  }
   if (command === 45) {
     const team = Number(body.NWTM);
     return Number.isInteger(team) && team > 0 && team < 1023 &&
@@ -233,7 +264,7 @@ export function authorizeDod(command, body, session, store, content) {
       return /^[A-Z0-9_]{4}$/.test(table) && mine;
     }
     const kind = Number(body.UPDT);
-    if (![0,1,2].includes(kind) || (kind === 0 && !me.commissioner)) return false;
+    if (![0,1,2,4].includes(kind) || (kind === 0 && !me.commissioner)) return false; // 4: a member's coach rows (the join update)
     if (command === 57 && mine && upd.updt !== kind) return false; // an update ends as the kind it started as
     if (command === 57 && (kind === 1 || kind === 2)) {
       const team = Number(body.TMID);
@@ -248,6 +279,11 @@ export function authorizeDod(command, body, session, store, content) {
     return true;
   }
   if (command === 24) return Number(body.TMID) === me.team &&
+    [Number(body.HTID),Number(body.ATID)].includes(me.team) && Number(body.GMWK) === d.week;
+  // IncrementGamesStarted {ATID, DYID, GMWK, HTID, TEAM}: sent when a member starts its own game. The server keeps
+  // nothing for it (dod.mjs answers the generic ENUM 0), so it is granted for the member's own game this week only.
+  // Refused, it was an ERROR 0x4000 in every console game (FCS online round 2026-12-09, C5).
+  if (command === 43) return Number(body.TEAM) === me.team &&
     [Number(body.HTID),Number(body.ATID)].includes(me.team) && Number(body.GMWK) === d.week;
   if ([28,84].includes(command)) return body.TMID === undefined || Number(body.TMID) === me.team;
   // Unimplemented or unreviewed writes are not granted by a successful login.

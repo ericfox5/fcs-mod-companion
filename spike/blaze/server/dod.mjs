@@ -16,7 +16,8 @@ import { T } from './tdf.mjs';
 import { log } from './log.mjs';
 import { noteConsoleOverride } from './supersim.mjs';
 import { GAME_FILTER, LAYOUTS as GAME_LAYOUTS, loadGameData, saveGameData, removeGameData, gameDataFolder, gameTableRows } from './gamedata.mjs';
-import { latestContent, publishContent, setDownloadHook, readContentBlob, replaceContentBlob, maxGroupId } from './locker.mjs';
+import { latestContent, publishContent, setDownloadHook, readContentBlob, replaceContentBlob, maxGroupId, getContent, discardPublished } from './locker.mjs';
+import { dynastyFileHasCoaches, buildJoinerDynastyFile, openDynastyBlob, applyMemberEdits, parseUserDepth } from './joiner-file.mjs';
 import { completeTeamPackage, PackageTooLarge } from './team-package.mjs';
 import { isPublicDynasty, canSeeInSearch, matchesDynastyQuery, mayJoinDynasty, protectDynastyPassword, membersOf, commissionerOf, activeUpdate, lockIdleSeconds, hasPassword, passwordProven, passwordMatches } from './league-auth.mjs';
 import { isCloud } from './cloud-config.mjs';
@@ -278,6 +279,7 @@ export function advanceHold(d) {
 setDownloadHook((c) => {
   if (c.name !== 'DYNASTY.dynasty' || !c.group?.id) return;
   const d = store.dynasties[String(c.group.id)]; if (!d || d.consoleLoadedCid === c.cid) return;
+  if (membersOf(d).some((m) => m.dynastyFileId === c.cid)) return; // a joiner's own copy: not the file the commissioner's console is on
   d.consoleLoadedCid = c.cid; save();
   log('dod', `DID ${d.id}: a console downloaded dynasty file ${c.cid}${d.patch?.cid === c.cid ? ' (the copy with site edits)' : ''}`);
 });
@@ -289,6 +291,81 @@ const loadWebEdits = (did, table) => { try { return JSON.parse(fs.readFileSync(p
 // and downloads it at its next load, as it would a commissioner's change. The console's next upload (EndDynastyUpdate
 // UPDT 0) supersedes it, and with the patch gone DFID goes back to the console's own file. Decided only when a console
 // loads (getDynasty, GetDynastyStatus for its team) and never during an advance, so DFID holds still within a session.
+// A coach a joiner CREATED is not in the commissioner's file: the console that advances the week would keep playing
+// that team under the coach who held the job, and the joiner's coach rows would name a coach it does not have. So the
+// league file the commissioner's console is handed gets that coach written in (joiner-file.mjs with owner: false: the
+// new coach's row over the old holder's, the contract, the member id on coach and team), through the same publish
+// path as site edits: a new locker file, taken by the commissioner's console at its next load; its next upload then
+// carries the coach for good. Off with NCAA_JOIN_COACH_IN_FILE=0. Not yet seen in game.
+const coachCheck = new Map(); // "<did>:<file>:<who>" -> members whose created coach is missing from that file
+function createdCoaches(d, base) {
+  if (process.env.NCAA_JOIN_COACH_IN_FILE === '0' || !base) return null;
+  const made = placedMembers(d).filter((m) => joinerOf(d, m) && m.contract != null && joinCoachRow(d, m, memberCoach(d, m)));
+  if (!made.length) return null;
+  const sig = made.map((m) => `${m.blazeId}:${memberCoach(d, m)}:${m.contract}`).join(',');
+  const k = `${d.id}:${base}:${sig}`;
+  if (!coachCheck.has(k)) {
+    let missing = [];
+    try { const blob = readContentBlob(base); if (blob) { const have = dynastyFileHasCoaches(blob, made.map((m) => memberCoach(d, m))); missing = made.filter((_, i) => !have[i]).map((m) => m.blazeId); } }
+    catch (e) { log('dod', `DID ${d.id}: dynasty file ${base} could not be read for the created coaches: ${e.message}`); }
+    if (coachCheck.size > 200) coachCheck.clear();
+    coachCheck.set(k, missing);
+  }
+  const ids = coachCheck.get(k); if (!ids.length) return null;
+  const who = made.filter((m) => ids.includes(m.blazeId));
+  return { sig: who.map((m) => `${m.blazeId}:${memberCoach(d, m)}:${m.contract}`).join(','), apply(blob) {
+    const notes = [];
+    for (const m of who) {
+      const coach = memberCoach(d, m);
+      try { const r = buildJoinerDynastyFile(blob, { coach, team: m.team, ncId: m.ncId ?? ncidOf(m.blazeId), coachRow: freshCoachRow(d, m, coach), contract: m.contract, owner: false }); blob = r.blob; notes.push(`coach ${coach} of ${str(m.persona)} (team ${m.team})`); }
+      catch (e) { log('dod', `DID ${d.id}: the created coach of ${str(m.persona)} was not written into the league file: ${e.message}`); }
+    }
+    return notes.length ? { blob, notes } : null;
+  } };
+}
+// What else only the joiners' consoles know goes into that same published copy (FCS online round 2026-12-09, C8: the
+// advance kept the joiners' boards and B's created coach, but not their depth charts, and Chicago State, joined with
+// a coach already in the file, stayed a CPU team there with TEAM.NCID 0): each joiner's team and coach are marked as a
+// user's (NCID, CFUC), and each joiner's latest .userdepth upload is written into DCHT slot by slot, as the site's depth
+// page does (joiner-file.mjs applyMemberEdits). Published only when it changes the file. Same switch as above.
+const memberEditCheck = new Map(); // "<did>:<file>:<sig>" -> whether the file needs the edits
+function memberFileEdits(d, base) {
+  if (process.env.NCAA_JOIN_COACH_IN_FILE === '0' || !base) return null;
+  const list = placedMembers(d).filter((m) => joinerOf(d, m)).map((m) => ({
+    m, coach: memberCoach(d, m), ncId: m.ncId ?? ncidOf(m.blazeId),
+    depthCid: latestContent({ group: d.id, suffix: '.userdepth', owner: m.blazeId })?.cid ?? 0,
+  }));
+  if (!list.length) return null;
+  const sig = list.map((x) => `${x.m.blazeId}:${x.m.team}:${x.coach}:${x.ncId}:${x.depthCid}`).join(',');
+  const members = () => list.map((x) => {
+    let depth = null;
+    if (x.depthCid) { try { depth = parseUserDepth(readContentBlob(x.depthCid)); } catch { depth = null; } }
+    return { team: x.m.team, coach: x.coach, ncId: x.ncId, depth: depth && depth.team === x.m.team ? depth : null, who: str(x.m.persona) };
+  });
+  const k = `${d.id}:${base}:${sig}`;
+  if (!memberEditCheck.has(k)) {
+    let needed = false;
+    try { const blob = readContentBlob(base); if (blob) needed = applyMemberEdits(blob, members(), { dryRun: true }).changes.length > 0; }
+    catch (e) { log('dod', `DID ${d.id}: dynasty file ${base} could not be checked for the joiners' teams: ${e.message}`); }
+    if (memberEditCheck.size > 200) memberEditCheck.clear();
+    memberEditCheck.set(k, needed);
+  }
+  if (!memberEditCheck.get(k)) return null;
+  return { sig: `teams:${sig}`, apply(blob) {
+    try { const r = applyMemberEdits(blob, members()); return r.blob ? { blob: r.blob, notes: r.changes } : null; }
+    catch (e) { log('dod', `DID ${d.id}: the joiners' teams were not written into the league file: ${e.message}`); return null; }
+  } };
+}
+// created coaches first (they give the coach rows the marks and depth charts then find), then the joiners' teams
+function leagueFileEdits(d, base) {
+  const parts = [createdCoaches(d, base), memberFileEdits(d, base)].filter(Boolean);
+  if (!parts.length) return null;
+  return { sig: parts.map((p) => p.sig).join('|'), apply(blob) {
+    const notes = []; let any = false;
+    for (const p of parts) { const r = p.apply(blob); if (r) { blob = r.blob; notes.push(...r.notes); any = true; } }
+    return any ? { blob, notes } : null;
+  } };
+}
 function refreshPatch(d) {
   if (d.advancing) return;
   const base = d.consoleFileId ?? d.fileId ?? 0;
@@ -301,6 +378,18 @@ function refreshPatch(d) {
   // after its last load); a copy nothing needs any more is kept until the console uploads a new base, since it holds
   // what the console already has. A new base (the console's own upload) publishes at once: the console just sent it.
   const fresh = (d.hubAt ?? 0) >= (d.loadedAt ?? 0);
+  const joins = leagueFileEdits(d, base);
+  if (joins && (!m || m.base !== base || !fs.existsSync(bin))) { // no site edits for this file: the file + the created coach(es)
+    const key = `join|${joins.sig}`;
+    if (d.patch?.key === key && d.fileId === d.patch.cid) return;
+    if (d.patch && d.patch.base === base && !fresh) return; // the console is inside on a published copy: at its next load
+    const src = readContentBlob(base); const r = src ? joins.apply(src) : null;
+    const c = r ? publishContent(base, r.blob) : null;
+    if (!c) return;
+    d.consoleFileId = base; d.fileId = c.cid; d.patch = { cid: c.cid, base, key, at: now() }; save();
+    log('dod', `DID ${d.id}: dynasty file ${c.cid} published = file ${base} + ${r.notes.join('; ')}`);
+    return;
+  }
   if (!m || !base || m.base !== base || !fs.existsSync(bin)) {
     if (d.patch && d.patch.base === base && !m) return; // nothing pending, but the console may be on this copy
     if (d.patch) {
@@ -309,17 +398,23 @@ function refreshPatch(d) {
     }
     return;
   }
-  if (d.patch?.key === m.key && d.fileId === d.patch.cid) return;
+  const patchKey = joins ? `${m.key}|join|${joins.sig}` : m.key;
+  if (d.patch?.key === patchKey && d.fileId === d.patch.cid) return;
   if (d.patch && d.patch.base === base && !fresh) { if (!d.patchHeld) { d.patchHeld = true; log('dod', `DID ${d.id}: newer site edits for file ${base} wait for the console's next load (it is inside the dynasty on file ${d.patch.cid})`); } return; }
   d.patchHeld = false;
-  const c = publishContent(base, fs.readFileSync(bin));
+  const withCoaches = joins ? joins.apply(fs.readFileSync(bin)) : null; // site edits and a created coach together
+  const c = publishContent(base, withCoaches ? withCoaches.blob : fs.readFileSync(bin));
   if (!c) { log('dod', `DID ${d.id}: dynasty file ${base} is not in the locker; site edits not published`); return; }
-  d.consoleFileId = base; d.fileId = c.cid; d.patch = { cid: c.cid, base, key: m.key, at: now() }; save();
-  log('dod', `DID ${d.id}: dynasty file ${c.cid} published = file ${base} + site edits: ${(m.changes ?? []).join('; ')}`);
+  d.consoleFileId = base; d.fileId = c.cid; d.patch = { cid: c.cid, base, key: patchKey, at: now() }; save();
+  log('dod', `DID ${d.id}: dynasty file ${c.cid} published = file ${base} + site edits: ${(m.changes ?? []).join('; ')}${withCoaches ? `; ${withCoaches.notes.join('; ')}` : ''}`);
 }
 export const pack4 = (name) => Buffer.from(String(name).padEnd(4).slice(0, 4).split('').reverse().join(''), 'latin1').readUInt32BE(0);
 // DodTableUpdate with rows (tags in order): BINC DYID FILT FLTY GHID INTC PACK ROWS RTID SINT STRC TABL TINT TYPE; each row
 // struct carries only its non-empty lists (BINY, INTV, SINT, STRV, TINT), as the console itself sends them.
+// A blob value is kept as tdf.mjs reads it off the wire, '0x' + hex. Buffer.from(..., 'hex') stops at the 'x' and gives
+// an empty blob, and an empty TEMZ.TPIP froze the commissioner's console in the advance (2026-12-09, FCS online round C7:
+// FGGameSim access violation at 0xa56ca8 right after a joiner's TEMZ row). Bare hex (older web edits) still reads.
+export const blobBytes = (v) => Buffer.from(str(v).replace(/^0x/i, ''), 'hex');
 function tableUpdate(w, did, body, edits, rows, { ghid = 0, rtid = 0 } = {}) {
   const cols = edits?.columns ?? {};
   const L = { SINT: cols.SINT ?? [], TINT: cols.TINT ?? [], INTC: cols.INTC ?? [], STRC: cols.STRC ?? [], BINC: cols.BINC ?? [] };
@@ -327,7 +422,7 @@ function tableUpdate(w, did, body, edits, rows, { ghid = 0, rtid = 0 } = {}) {
   w.struct('FILT', (x) => { x.int('COLM', num(body.FILT?.COLM)); x.int('VALU', num(body.FILT?.VALU)); });
   w.int('FLTY', num(edits?.meta?.flty)); w.int('GHID', ghid); w.intList('INTC', L.INTC.map(pack4)); w.int('PACK', 0);
   w.list('ROWS', T.STRUCT, rows, (x, r) => {
-    if (L.BINC.length) x.list('BINY', T.BLOB, L.BINC.map((c) => Buffer.from(str(r[c]), 'hex')), (y, b) => { y.varint(b.length); y.raw(b); });
+    if (L.BINC.length) x.list('BINY', T.BLOB, L.BINC.map((c) => blobBytes(r[c])), (y, b) => { y.varint(b.length); y.raw(b); });
     if (L.INTC.length) x.intList('INTV', L.INTC.map((c) => num(r[c])));
     if (L.SINT.length) x.intList('SINT', L.SINT.map((c) => num(r[c])));
     if (L.STRC.length) x.list('STRV', T.STRING, L.STRC.map((c) => str(r[c])), (y, v) => y.string(v));
@@ -344,6 +439,53 @@ const coachId = (did, tgid, dflt = 0) => { if (!coachCache.has(did)) coachCache.
 // SCHD row of a team in a week (opponent lookup for the hub card)
 const scheduleCache = new Map();
 const scheduleRow = (did, week, tgid) => { if (!scheduleCache.has(did)) scheduleCache.set(did, loadTable(did, 'SCHD')?.rows ?? []); return scheduleCache.get(did).find((r) => r.SEWN === week && (r.GHTG === tgid || r.GATG === tgid)) ?? null; };
+// ---- a joiner's changes on their way back into the league file (2026-12-09) ----
+// The game's own design, read from the captures: a member's console sends its team's change tables (StartDynastyUpdate
+// UPDT 1: COCZ CREZ PLYZ PRIZ RADZ REBZ REVZ TEMZ PPMC PINZ PLSZ CSCH CACH CPFC CAWC, each filtered on its team or
+// coach), its .team package and, after a game, the game's tables (UPDT 2). The console that advances the week then
+// asks for the same change tables once per member (GetTableUpdate with that member's team or coach as the filter:
+// 17 more requests with a second member, 2026-12-08), downloads the team packages and the game data DynastyStatus
+// lists, plays the week and uploads the new league file. So nothing is written into the league file by the server:
+// the server's part is to keep what a joiner sent, apart from the shared tables, and hand it to the commissioner's
+// console when it asks. Until 2026-12-09 the rows were kept and never handed out.
+//   pushGen     counts the joiner's finished team updates; pushServed = the one the commissioner's console was given;
+//   pushMerged  = the one that was served before the commissioner's last upload (it is in the league file now, and a
+//               later request does not get it again: old rows must not undo a newer week).
+const joinerOf = (d, m) => !!m && commissionerOf(d)?.blazeId !== m.blazeId;
+const memberTable = (did, blazeId, table) => { try { return JSON.parse(fs.readFileSync(path.join(MEMBER_DIR, String(Number(did) || 0), String(Number(blazeId) || 0), `${safeName(table)}.json`), 'utf8')); } catch { return null; } };
+// Rows a joiner pushed for this table that the asking console has not merged yet. Only the commissioner's console is
+// given them, only for a filter value that is that joiner's own team or coach, and only rows that belong to that team
+// (TGID / PTCM), that coach (CCID) or a player on that team's roster in the league tables (PGID).
+function memberPushRows(d, viewer, table, filtCol, value) {
+  if (!d || !viewer || joinerOf(d, viewer) || !value) return null;
+  for (const m of placedMembers(d)) {
+    if (m.blazeId === viewer.blazeId || !joinerOf(d, m) || !m.pushGen || m.pushMerged === m.pushGen) continue;
+    const coach = memberCoach(d, m);
+    if (value !== m.team && value !== coach) continue;
+    const t = memberTable(d.id, m.blazeId, table);
+    if (!t || t.meta?.updt !== 1 || !Array.isArray(t.rows) || !t.rows.length) continue;
+    // PLYZ goes up filtered on PGID = the team id, but the advancing console asks for it on TGID = the team id
+    // (FCS online round 2026-12-09, C7): either column names the same team, and own() below keeps only its rows.
+    const sameFilter = (a, b) => a === b || (table === 'PLYZ' && ['PGID', 'TGID'].includes(a) && ['PGID', 'TGID'].includes(b));
+    const f = t.meta.filter; if (!f || f.value !== value || (filtCol && !sameFilter(f.column, filtCol))) continue;
+    let roster = null;
+    const own = (r) => {
+      if (r.TGID !== undefined) return num(r.TGID) === m.team;
+      if (r.PTCM !== undefined) return num(r.PTCM) === m.team;
+      if (r.CCID !== undefined) return num(r.CCID) === coach;
+      if (r.PGID !== undefined) { roster ??= new Set((loadTable(d.id, 'PLAY')?.rows ?? []).filter((x) => num(x.TGID) === m.team).map((x) => num(x.PGID))); return roster.has(num(r.PGID)); }
+      return false;
+    };
+    const rows = t.rows.filter(own);
+    if (!rows.length) continue;
+    // Blob columns (TEMZ.TPIP) do not go back: the advancing console froze copying a served blob (FGGameSim
+    // access violation, memcpy from a null source pointer, length 7) whether the blob was empty or the 7 bytes
+    // the joiner sent (FCS online round 2026-12-09, C7 twice). The other columns of the row still go.
+    const served = t.columns?.BINC?.length ? { ...t, columns: { ...t.columns, BINC: [] } } : t;
+    return { m, t: served, rows, dropped: t.rows.length - rows.length, blobsLeftOut: t.columns?.BINC?.length ? t.columns.BINC : null };
+  }
+  return null;
+}
 const memberCoach = (d, m) => (m.coach ? m.coach : (m.team && m.team !== 1023 ? coachId(d.id, m.team, 0) : 0));
 // Game data of console-played games. After a game the console uploads its 14 game tables (StartDynastyUpdate UPDT 2 ->
 // sendTableUpdate x14 -> UploadGameResults -> EndDynastyUpdate UPDT 2). They are kept per game like a Supersim final
@@ -384,10 +526,11 @@ function registerConsoleGame(d, body, user) {
 // in it holds 70 rows and wraps when the team is larger, and the advance reconciles the dynasty to what it downloads
 // back. The roster push that preceded EndDynastyUpdate names the rows to keep (fallback: the team's rows in the dynasty
 // file the console is on, which can only be wrong after an offseason cut).
-function fixTeamPackage(d, team, cid) {
+function fixTeamPackage(d, team, cid, m = null) {
   try {
     const pkg = readContentBlob(cid); if (!pkg) return true;
-    const onCid = d.patch && d.consoleLoadedCid === d.patch.cid ? d.patch.cid : (d.consoleFileId ?? d.fileId ?? 0);
+    // a joiner's console is on its own copy of the league file (same players, its own DEID)
+    const onCid = m && joinerOf(d, m) && m.dynastyFileId ? m.dynastyFileId : d.patch && d.consoleLoadedCid === d.patch.cid ? d.patch.cid : (d.consoleFileId ?? d.fileId ?? 0);
     const dyn = onCid ? readContentBlob(onCid) : null; if (!dyn) { log('dod', `DID ${d.id}: team package ${cid} not checked (no dynasty file ${onCid})`); return true; }
     const push = d.rosterPush?.[team]; const ids = push?.pgids ?? null;
     const r = completeTeamPackage(pkg, dyn, team, ids);
@@ -418,11 +561,13 @@ function applyTableUpdate(d, body, memberScope = null, memberTeam = 0) {
   const first = !upd.touched.includes(table);
   if (first) { // first chunk of this table in this update session: replace (full) or drop the filtered rows (partial)
     if (upd.updt === 2) { const ghid = num(body.GHID); t.rows = t.rows.filter((r) => !(ghid && r.GHID === ghid) && !(filtCol && r[filtCol] === num(body.FILT.VALU) && r.GHID === ghid)); } // game stats: one game's rows (GHID) replace the same game's earlier rows
-    else if (upd.updt === 0 || !filtCol) t.rows = [];
+    // a joiner's team update is one member's one team: each table starts again (PLYZ is filtered on PGID = the team
+    // id, which matches no row, so rows would pile up push after push)
+    else if (upd.updt === 0 || !filtCol || (scopedFile && upd.updt === 1)) t.rows = [];
     else t.rows = t.rows.filter((r) => r[filtCol] !== num(body.FILT.VALU));
   }
   for (const [listTag] of COLUMN_LISTS) if (body[listTag]) t.columns[listTag] = items(body[listTag]).map(name4);
-  t.meta = { type: num(body.TYPE), flty: num(body.FLTY), rtid: num(body.RTID), ghid: num(body.GHID), filter: filtCol ? { column: filtCol, value: num(body.FILT.VALU) } : null, updatedAt: now() };
+  t.meta = { type: num(body.TYPE), flty: num(body.FLTY), rtid: num(body.RTID), ghid: num(body.GHID), filter: filtCol ? { column: filtCol, value: num(body.FILT.VALU) } : null, updt: upd.updt, updatedAt: now() };
   const game = upd.updt === 2 ? pendingGames.get(d.id) : null; // console game upload: keep this game's rows as sent
   let added = 0;
   const pushed = [];
@@ -498,6 +643,60 @@ const memberFileId = (d, viewerId) => {
   const own = viewerId == null ? 0 : membersOf(d).find((m) => m.blazeId === viewerId)?.dynastyFileId;
   return own || d?.fileId || 0;
 };
+// The joiner's copy is built by the league (joiner-file.mjs) from the file everybody else is handed (d.fileId): when
+// they join, and again each time they come in through the hub after the commissioner uploaded a newer file. It is not
+// replaced while they are inside the dynasty: a DFID that changes under a loaded console restarts it (the restart
+// check). coachRow = the coach a joiner created, from the tables their console sent in its join update (UPDT 4).
+const joinCoachRows = (d, m) => { try { return JSON.parse(fs.readFileSync(path.join(MEMBER_DIR, String(d.id), String(Number(m.blazeId) || 0), 'COCH.json'), 'utf8')).rows ?? []; } catch { return []; } };
+const joinCoachRow = (d, m, coach) => joinCoachRows(d, m).find((r) => num(r.CCID) === (m.coachRowId ?? coach)) ?? null;
+// The same row with what the joiner's console last sent about that coach (COCZ of their team update) laid over it, so
+// a coach who is not in the league file yet keeps what they earned instead of going back to the day they joined.
+const freshCoachRow = (d, m, coach) => {
+  const row = joinCoachRow(d, m, coach); if (!row) return null;
+  const t = m.pushGen ? memberTable(d.id, m.blazeId, 'COCZ') : null;
+  const sent = t?.meta?.updt === 1 ? (t.rows ?? []).filter((r) => num(r.CCID) === coach).at(-1) : null;
+  return sent ? { ...row, ...sent } : row;
+};
+// A created coach (2026-12-08, seen in game): the console sends StartDynastyUpdate UPDT 4, one COCH row (its own pick
+// of a new CCID, TGID 1023 = no team yet), then joinDynasty {COCH 65535, CONT = the CNID of the contract it signed}.
+// The contract names the team and the job. The reply's COCH is the coach id the league settles on: the console's own
+// pick unless the commissioner's file or another member already uses it.
+function createdCoachJoin(d, user, contract) {
+  const made = joinCoachRows(d, user).at(-1);
+  if (!made || !d?.fileId) return null;
+  try {
+    const blob = readContentBlob(d.fileId); if (!blob) return null;
+    const f = openDynastyBlob(blob).file; const cont = f.table('CONT'), coch = f.table('COCH');
+    let deal = null; for (let i = 0; i < cont.recordCount; i++) if (num(cont.get(i, 'CNID')) === contract) { deal = { team: num(cont.get(i, 'TGID')), job: num(cont.get(i, 'COPS')) }; break; }
+    if (!deal || deal.team <= 0 || deal.team >= 1023) return null;
+    const used = new Set(membersOf(d).filter((m) => m.blazeId !== user.blazeId).map((m) => num(m.coach)));
+    for (let i = 0; i < coch.recordCount; i++) used.add(num(coch.get(i, 'CCID')));
+    let coach = num(made.CCID); while (!coach || used.has(coach)) coach = Math.max(coach, ...used) + 1;
+    return coach < 65535 ? { coach, rowId: num(made.CCID), contract, ...deal } : null;
+  } catch (e) { log('dod', `DID ${d.id}: the created coach of ${str(user.persona)} could not be placed: ${e.message}`); return null; }
+}
+function refreshJoinerFile(d, m) {
+  if (!d || !m || m.commissioner || !m.team || m.team === 1023) return false;
+  const base = d.fileId ?? 0; if (!base) return false;
+  const coach = memberCoach(d, m), ncId = m.ncId ?? ncidOf(m.blazeId);
+  const key = `2:${coach}:${m.team}:${ncId}${m.contract != null ? `:${m.contract}:u${m.pushGen ?? 0}` : ''}`; // leading number = builder revision: a copy made by an older builder is rebuilt
+  if (m.dynastyFileId && m.dynastyFileBase === base && m.dynastyFileKey === key && getContent(m.dynastyFileId)) return false;
+  try {
+    const blob = readContentBlob(base);
+    if (!blob) { log('dod', `DID ${d.id}: dynasty file ${base} is not in the locker; no copy built for ${str(m.persona)}`); return false; }
+    const r = buildJoinerDynastyFile(blob, { coach, team: m.team, ncId, coachRow: freshCoachRow(d, m, coach), contract: m.contract ?? null });
+    const c = publishContent(base, r.blob);
+    if (!c) return false;
+    const old = m.dynastyFileId ?? 0;
+    m.dynastyFileId = c.cid; m.dynastyFileBase = base; m.dynastyFileKey = key; save();
+    if (old && old !== c.cid) discardPublished(old);
+    log('dod', `DID ${d.id}: dynasty file ${c.cid} published for ${str(m.persona)} = file ${base} with ${r.changes.join('; ')}`);
+    return true;
+  } catch (e) {
+    log('dod', `DID ${d.id}: no dynasty file copy for ${str(m.persona)}: ${e.message}`);
+    return false;
+  }
+}
 // Check 3 (0x33d084) counts DYUS rows built from the persona maps and compares that count, then each row's team,
 // with the status T2B pairs (count at versionMgr+0x198). Those maps have to list every placed member or the
 // member list drops anyone left out. The team-file list is separate: a joiner is only handed their own file.
@@ -509,20 +708,20 @@ const shownMembers = (d, viewer) => {
 };
 // hideFiles: the search listing of a dynasty with a password, for someone who is not in it and has not given the
 // password in this session, carries no file id (FID 0).
-function dynasty(w, d, viewerId, { hideFiles = false } = {}) {
+function dynasty(w, d, viewerId, { hideFiles = false, listing = false, limitRoster = false } = {}) {
   const r = d.request ?? {};
   // The load's first getDynasty is what the restart check counts. A joiner's open team file is the current
   // database then, and that file only has their team, so the check can resolve only that one row. Later
   // replies list every placed member, which is what the in-game member list shows.
   const roster = placedMembers(d);
-  const placed = d.limitRoster ? roster.filter((m) => m.blazeId === viewerId) : roster;
+  const placed = limitRoster ? roster.filter((m) => m.blazeId === viewerId) : roster; // per call: kept on the dynasty it emptied the search list entry for everybody else (2026-12-08)
   const pub = isPublicDynasty(d);
   const viewer = viewerId == null ? null : membersOf(d).find((m) => m.blazeId === viewerId) ?? null;
-  w.str('ABBR', str(r.ABBR)); w.int('ACTV', 1); personaMap('C2B', w, placed.map((m) => [memberCoach(d, m), str(m.persona)])); w.int('CENS', 0); w.int('CHMP', 0); w.int('CHUM', 0);
+  w.str('ABBR', str(r.ABBR)); w.int('ACTV', 1); personaMap('C2B', w, placed.map((m) => [memberCoach(d, m), str(m.persona)])); w.int('CENS', 0); w.int('CHMP', 0); w.int('CHUM', membersOf(d).length); /* the search list's "n OF 12" */
   w.struct('CMSH', (x) => dynastyUser(x, commissionerOf(d) ?? NOBODY)); w.int('CRTM', num(d.createdAt)); w.str('DESC', str(r.DESC)); w.int('DID', d.id); w.int('DNF', num(r.DNF)); w.int('DSKL', num(r.DSKL));
   w.int('FATG', num(r.FATG)); w.int('FID', hideFiles ? 0 : memberFileId(d, viewerId)); w.int('HFAE', num(r.HFAE)); w.int('HIDN', pub ? 0 : 1); w.int('ICTK', num(r.ICTK)); w.int('INJU', num(r.INJU)); w.int('JOIN', pub ? 1 : 0);
   w.int('MEM', viewer && !viewer.commissioner ? placed.length : membersOf(d).length); w.int('MHUM', num(r.MHUM, 12)); w.str('NAME', str(r.NAME)); w.int('ONLN', 1); w.int('OSKL', num(r.OSKL)); w.str('PASS', ''); /* only a hash is stored (league-auth.mjs): nobody is sent a password */ w.int('PDLC', num(r.PDLC));
-  w.int('PLCL', num(r.PLCL)); w.int('QTQB', num(r.QTQB)); w.int('QTR', num(r.QTR, 5)); w.int('RSTR', 0); w.int('SEAS', d.season ?? 1); w.str('SINF', ''); w.int('STTE', d.state ?? 0); // server-side state = what the last completed update reported (NWST); echoing the console's own mid-advance STAT back (run 31) loops the restart check
+  w.int('PLCL', num(r.PLCL)); w.int('QTQB', num(r.QTQB)); w.int('QTR', num(r.QTR, 5)); w.int('RSTR', 0); w.int('SEAS', listing ? Math.max(0, (d.season ?? 1) - 1) : d.season ?? 1); /* the search list adds SEAS to its first year: 1 showed a first season as the year after */ w.str('SINF', ''); w.int('STTE', d.state ?? 0); // server-side state = what the last completed update reported (NWST); echoing the console's own mid-advance STAT back (run 31) loops the restart check
   personaMap('T2B', w, placed.map((m) => [m.team, str(m.persona)])); w.int('USKL', num(r.USKL)); w.int('VERS', 0); w.int('VIS', pub ? 1 : 0); w.int('WEEK', d.week ?? 0); w.int('WTHR', num(r.WTHR));
 }
 const teamRecord = (tr) => (w) => { w.int('LOSS', num(tr?.TSLO)); w.int('WINS', num(tr?.TSWI)); }; // TEAM.TSWI/TSLO as of the last push
@@ -573,13 +772,13 @@ function dynastyStatus(w, d, me, allTeams, cfid) {
   const shown = shownMembers(d, me);
   // A joiner must not be handed the other member's team file. The commissioner still sees every file, as before.
   const withFiles = (me && !me.commissioner ? shown : membersOf(d)).filter((m) => m.teamFileId);
-  // Check 2 looks the signed-in blaze id up in T2B and compares it with select TGID from DEID, which
-  // returns 1023 here. The real id must stay out of the map. Check 3 resolves each DYUS row through
-  // B2N; with no registration that blaze id is 0, so one pair of 0 -> the joiner's team matches the
-  // row and posts RtGm.TmChg, which copies that DYUS team onto the controlled coach.
-  const withTeams = me && !me.commissioner
-    ? (me.team && me.team !== 1023 ? [{ blazeId: 0, team: me.team }] : [])
-    : placedMembers(d);
+  // Check 2 looks the signed-in blaze id up in T2B and compares it with select TGID from DEID; check 3 resolves each
+  // member through B2N and TEAM.NCID. 2026-12-08: a joiner now loads their own copy of the dynasty file (DEID = their
+  // coach and team, TEAM.NCID = theirs), so they get the same maps as the commissioner. In game: with these maps the
+  // joiner is inside as their own team; with the earlier stand-in (one pair of blaze id 0 -> team, B2N empty, from
+  // the 2026-11-04 console test with hand-made files) the load either ended in "the commissioner has made changes"
+  // or showed the commissioner's team.
+  const withTeams = placedMembers(d);
   // B2N = map<blazeId, NCID>: the client registers each pair with its user service; on resume 0x447f2c reads TEAM.NCID of a
   // member's team and maps it back to the blaze id through those registrations before comparing teams (0x33d084).
   // Every NCID the stub ever issued was 0 (DynastyUser.NCID, GetContinueDynastyInfoResponse.NCID), so the uploaded file's
@@ -589,7 +788,7 @@ function dynastyStatus(w, d, me, allTeams, cfid) {
   // 2026-11-01: the coaching carousel ('Checking for contract data') asks with TMID 1023, STAT 12 and opens CFID the same
   // way, as the carousel's contract package: the newest .contract a console uploaded (case 91), or 0 before the first one
   // (a team file there crashes it at 0xa6a8fc reading 0x11). The caller picks CFID (case 58).
-  w.intMap('B2N', (me && !me.commissioner ? [] : withTeams).map((m) => [m.blazeId, m.ncId ?? 0])); w.int('CFID', cfid); w.int('DFID', memberFileId(d, me?.blazeId));
+  w.intMap('B2N', withTeams.map((m) => [m.blazeId, m.ncId ?? 0])); w.int('CFID', cfid); w.int('DFID', memberFileId(d, me?.blazeId));
   // GAME is list<DynastyFileInfo {DFID, TMID}> (0x2f6b18 copies it like TEAM): a member team whose game this week has game
   // data (a Supersim final, or a game a console played and uploaded), DFID = the game-data id the console then fetches
   // table by table (gamedata.mjs) when that game is still unplayed in the dynasty it loaded.
@@ -639,14 +838,15 @@ export function handleDod({ p, body, session, reply, replyError = null }) {
         refreshPatch(d);
         d.loadedAt = now(); save();
       }
-      d.limitRoster = !!(me && !me.commissioner && !d.rosterExpanded);
-      if (d.limitRoster) d.rosterExpanded = true;
-      return reply(undefined, (w) => dynasty(w, d, user.blazeId), note(`: DID ${did}${d.limitRoster ? ' (load roster)' : ''}${d.patch ? ` (FID ${d.fileId}: file ${d.patch.base} + site edits)` : ''}`));
+      const limitRoster = !!(me && !me.commissioner && !me.rosterExpanded);
+      if (limitRoster) me.rosterExpanded = true;
+      delete d.limitRoster; delete d.rosterExpanded; // the flag lives on the member now
+      return reply(undefined, (w) => dynasty(w, d, user.blazeId, { limitRoster }), note(`: DID ${did}${limitRoster ? ' (load roster)' : ''}${d.patch ? ` (FID ${d.fileId}: file ${d.patch.base} + site edits)` : ''}`));
     case 9: // getInvitations -> GetInvitationsResponse {DYNS list<Dynasty>, INVS list<Invitation>}
       return reply(undefined, (w) => { w.list('DYNS', T.STRUCT, [], () => {}); w.list('INVS', T.STRUCT, [], () => {}); }, note(': none'));
     case 13: { // getContinueDynastyInfoForUser -> GetContinueDynastyInfoResponse {DNFO list<ContinueDynastyInfo>, NCID}
       const mine = Object.values(store.dynasties).filter((x) => membersOf(x).some((m) => m.blazeId === user.blazeId));
-      for (const x of mine) { x.hubAt = now(); x.rosterExpanded = false; x.limitRoster = false; } if (mine.length) save(); // the console is at the hub: its next getDynasty is a fresh load (refreshPatch)
+      for (const x of mine) { const mm = membersOf(x).find((m) => m.blazeId === user.blazeId); x.hubAt = now(); delete x.rosterExpanded; delete x.limitRoster; if (mm) mm.rosterExpanded = false; refreshJoinerFile(x, mm); } if (mine.length) save(); // the console is at the hub: its next getDynasty is a fresh load (refreshPatch)
       const myNcid = user.ncId;
       return reply(undefined, (w) => { w.list('DNFO', T.STRUCT, mine, (x, dd) => { continueDynastyInfo(x, dd, dd.members.find((m) => m.blazeId === user.blazeId)); x.push(0); }); w.int('NCID', myNcid); }, note(`: ${mine.length} dynasties for ${user.persona}, NCID ${myNcid}`));
     }
@@ -658,7 +858,7 @@ export function handleDod({ p, body, session, reply, replyError = null }) {
         .slice(0, Math.min(50, Math.max(1, num(body.MAXR, 50))));
       // a dynasty with a password: its file id goes only to members and to someone who gave the password
       const hide = (dd) => !!session?.leagueAuthenticated && hasPassword(dd) && !membersOf(dd).some((m) => m.blazeId === user.blazeId) && !passwordProven(dd, session);
-      return reply(undefined, (w) => w.list('DLST', T.STRUCT, list, (x,dd) => { dynasty(x, dd, user.blazeId, { hideFiles: hide(dd) }); x.push(0); }), note(`: ${list.length} results [${list.map((x) => str(x.request?.NAME)).join(', ')}]`));
+      return reply(undefined, (w) => w.list('DLST', T.STRUCT, list, (x,dd) => { dynasty(x, dd, user.blazeId, { hideFiles: hide(dd), listing: true }); x.push(0); }), note(`: ${list.length} results [${list.map((x) => str(x.request?.NAME)).join(', ')}]`));
     }
     case 26: { // GetDynastyUserInfo {BZID, DYID} -> DynastyUserInfoResponse {DUIF list<DynastyUserInfo{AUTO, BZID, LDCL, LLOG, NCID, OFFP, PERS}>}
       // BZID 0 asks for the whole dynasty. A specific id asks for that member; answering with someone else first
@@ -683,7 +883,8 @@ export function handleDod({ p, body, session, reply, replyError = null }) {
     case 12: { // sendTableUpdate (DodTableUpdate) -> DodTableUpdateResponse {MSG}
       if (!d) return reply(undefined, (w) => w.str('MSG', ''), note(`: unknown DID ${did}`));
       let r;
-      try { r = applyTableUpdate(d, body, session?.leagueAuthenticated && !me?.commissioner ? user.blazeId : null, me?.team ?? 0); }
+      // A join update (UPDT 4: the coach a joiner created) never goes into the league's shared tables, whoever sends it.
+      try { r = applyTableUpdate(d, body, (session?.leagueAuthenticated && !me?.commissioner) || joinerOf(d, me) || d.update?.updt === 4 ? user.blazeId : null, me?.team ?? 0); }
       catch (e) {
         if (e instanceof StorageRefused) return refuse(e.reason, e.budget);
         log('dod', `table update failed: ${e.stack ?? e.message}`); return reply(undefined, (w) => w.str('MSG', ''), note(': store error'));
@@ -695,14 +896,20 @@ export function handleDod({ p, body, session, reply, replyError = null }) {
       if (d) {
         if (num(body.UPDT) === 1) {
           const team = num(body.TMID);
-          const m = team > 0 && team < 1023 ? (me ?? d.members.find((x) => x.team === team)) : null;
-          if (m) { const prevFile = m.teamFileId ?? 0; m.team = team; m.teamFileId = num(body.FID, prevFile); if (num(body.FID) && !fixTeamPackage(d, team, num(body.FID))) m.teamFileId = prevFile; }
+          let m = team > 0 && team < 1023 ? (me ?? d.members.find((x) => x.team === team)) : null;
+          // a joiner's team came from joinDynasty: this request cannot move them to another team
+          if (m && joinerOf(d, m) && m.team && m.team !== 1023 && m.team !== team) { log('dod', `DID ${d.id}: team update of ${str(m.persona)} for team ${team} ignored (their team is ${m.team})`); m = null; }
+          if (m) { const prevFile = m.teamFileId ?? 0; m.team = team; m.teamFileId = num(body.FID, prevFile); if (num(body.FID) && !fixTeamPackage(d, team, num(body.FID), m)) m.teamFileId = prevFile;
+            if (joinerOf(d, m)) { m.pushGen = (m.pushGen ?? 0) + 1; m.pushAt = now(); m.pushWeek = d.week ?? 0; log('dod', `DID ${d.id}: ${str(m.persona)} sent their team's changes (update ${m.pushGen}, team file ${m.teamFileId ?? 0}); they go to the commissioner's console at its next advance`); } }
         }
-        else if (num(body.UPDT) === 0 && num(body.FID)) { d.fileId = d.consoleFileId = num(body.FID); d.patch = null; d.fileSavedAt = now(); }
+        else if (num(body.UPDT) === 0 && num(body.FID)) { d.fileId = d.consoleFileId = num(body.FID); d.patch = null; d.fileSavedAt = now();
+          // what the commissioner's console was given before this upload is in the league file now
+          for (const x of membersOf(d)) if (x.pushServed && x.pushServed === x.pushGen && x.pushMerged !== x.pushGen) { x.pushMerged = x.pushGen; log('dod', `DID ${d.id}: the changes of ${str(x.persona)} (update ${x.pushGen}) are in league file ${d.fileId}`); } }
         // UPDT 2 = a played game's stat tables + UploadGameResults; FID is 0 there and the dynasty file is unchanged (run 38 took it as file 0)
         else if (num(body.UPDT) === 2) registerConsoleGame(d, body, user);
         const prevYear = d.year ?? 0;
-        if (!session?.leagueAuthenticated || me?.commissioner) {
+        // week and state follow the console that runs the dynasty, never a joiner's (which may be a week behind)
+        if ((!session?.leagueAuthenticated && !joinerOf(d, me)) || me?.commissioner) {
           d.state = num(body.NWST, d.state); d.status = d.state; d.week = num(body.NWWK, d.week); d.year = num(body.NWYR, d.year ?? 0); d.advancing = false;
         }
         // the lock goes back, unless it is someone else's (a member's late EndDynastyUpdate after the commissioner took over)
@@ -739,26 +946,41 @@ export function handleDod({ p, body, session, reply, replyError = null }) {
         // file changed, and the restart check loops (run 16). The commissioner still receives them.
         const baked = keyed && !!(me && !me.commissioner && me.dynastyFileId);
         const rows = edits && !baked ? edits.rows.filter((r) => keyed || !filtCol || r[filtCol] === undefined || r[filtCol] === num(body.FILT.VALU)) : [];
-        return reply(undefined, (w) => tableUpdate(w, did, body, edits, rows), note(`: ${table} UPDA ${body.UPDA}: ${rows.length} web rows${baked ? ' (already in the joiner file)' : edits ? '' : ' (no web edits)'}`));
+        // A joiner's own changes (see memberPushRows): the commissioner's console asks for them per member at the advance.
+        // PLYZ and TRAZ merge by player, so a joiner's rows and site edits go together (site edits last). The other
+        // tables replace the member's whole subset: pending site edits for that subset go alone, as before.
+        const pushed = memberPushRows(d, me, table, filtCol, num(body.FILT?.VALU));
+        let out = rows, layout = edits, extra = '';
+        if (pushed) {
+          const sameColumns = JSON.stringify(edits?.columns ?? null) === JSON.stringify(pushed.t.columns ?? null);
+          if (!rows.length) { out = pushed.rows; layout = pushed.t; }
+          else if (keyed && sameColumns) out = [...pushed.rows, ...rows];
+          if (out !== rows) { pushed.m.pushServed = pushed.m.pushGen; save(); extra = ` + ${pushed.rows.length} rows from ${str(pushed.m.persona)} (update ${pushed.m.pushGen}${pushed.dropped ? `, ${pushed.dropped} not theirs left out` : ''}${pushed.blobsLeftOut ? `, blob column ${pushed.blobsLeftOut.join(',')} left out` : ''})`; }
+          else extra = ` (${pushed.rows.length} rows from ${str(pushed.m.persona)} not sent: site edits for the same rows go first)`;
+        }
+        return reply(undefined, (w) => tableUpdate(w, did, body, layout, out), note(`: ${table} UPDA ${body.UPDA}: ${rows.length} web rows${extra}${baked ? ' (already in the joiner file)' : edits ? '' : ' (no web edits)'}`));
       }
     case 6: {
       let joined = false;
       let member = me;
       if (d && mayJoinDynasty(d, session, body)) {
         const picked = num(body.COCH);
-        const coach = picked && picked !== 65535 ? picked : 0;
-        const row = coach ? loadTable(d.id, 'COCH')?.rows?.find((r) => r.CCID === coach) : null;
-        const team = num(row?.TGID);
+        // 65535 = a coach the joiner created: its row came in the joiner's own update (UPDT 4), CONT is the job it took
+        const made = picked === 65535 ? createdCoachJoin(d, user, num(body.CONT)) : null;
+        const coach = made ? made.coach : picked && picked !== 65535 ? picked : 0;
+        const row = !made && coach ? (loadTable(d.id, 'COCH')?.rows?.find((r) => r.CCID === coach) ?? joinCoachRow(d, user, coach)) : null;
+        const team = made ? made.team : num(row?.TGID);
         const open = team > 0 && team < 1023 && !d.members.some((m) => m.blazeId !== user.blazeId && m.team === team);
+        const place = (m) => { m.coach = coach; if (open) { m.team = team; if (made) { m.contract = made.contract; m.coachRowId = made.rowId; } else { delete m.contract; delete m.coachRowId; } } };
         if (!member) {
-          member = { ...user, commissioner: false, coach, team: open ? team : 0 };
+          member = { ...user, commissioner: false, coach: 0, team: 0 }; place(member);
           d.members.push(member);
           joined = true;
-        } else if (!member.team && coach) {
-          member.coach = coach;
-          if (open) member.team = team;
-        }
+        } else if (!member.team && coach) place(member);
         save();
+        // No copy of the dynasty file yet: the console that just joined still holds the shared file, and a different
+        // DFID in its next status sends it back to the main menu (seen 2026-12-08). The copy is made at its next
+        // visit to the hub (case 13).
       }
       return reply(undefined, (w) => w.int('COCH', member?.coach ?? 0), note(joined ? `: joined DID ${did} coach ${member?.coach ?? 0} team ${member?.team ?? 0}` : '')); // JoinDynastyResponse
     }
@@ -772,6 +994,7 @@ export function handleDod({ p, body, session, reply, replyError = null }) {
         after = d.members.length;
         if (d.update?.byUser === target) clearLock(d, 'its holder left or was removed'); // their unfinished update must not block the others
         if (d.memberRecruitingState) delete d.memberRecruitingState[target];
+        if (gone.dynastyFileId) discardPublished(gone.dynastyFileId); // their own copy of the dynasty file
         if (target !== user.blazeId) {
           // removed by the commissioner: stays out until the commissioner invites them again (sendInvitation)
           d.removed = [...(Array.isArray(d.removed) ? d.removed : []).filter((r) => r?.blazeId !== target), { blazeId: target, persona: str(gone.persona).slice(0, 32), at: now(), by: user.blazeId }].slice(-200);
@@ -848,8 +1071,8 @@ export function handleDod({ p, body, session, reply, replyError = null }) {
       const cfid = d.advancing ? 0 : contract ? (cf?.cid ?? 0) : (me?.teamFileId ?? 0);
       const why = contract ? (cf ? ` (contract check: ${cf.name} from ${cf.persona})` : ' (contract check: no package yet)') : '';
       const dfid = memberFileId(d, me?.blazeId);
-      const pairs = me && !me.commissioner ? (me.team && me.team !== 1023 ? [{ blazeId: 0, team: me.team }] : []) : placedMembers(d);
-      const b2n = me && !me.commissioner ? [] : pairs;
+      const pairs = placedMembers(d);
+      const b2n = pairs;
       return reply(undefined, (w) => dynastyStatus(w, d, me, num(body.TMID) === 1023, cfid), note(`: TMID ${body.TMID} STAT ${body.STAT} DFID ${dfid} CFID ${cfid}${why}, T2B ${JSON.stringify(pairs.map((m) => [m.blazeId, m.team]))}, B2N ${JSON.stringify(b2n.map((m) => [m.blazeId, m.ncId ?? 0]))}`));
     }
     case 64: return reply(undefined, (w) => { w.intMap('TBID', []); w.intMap('TDMP', []); w.intMap('TSID', []); w.intMap('TTID', []); }, note()); // DownloadViewDetailsDataResponse

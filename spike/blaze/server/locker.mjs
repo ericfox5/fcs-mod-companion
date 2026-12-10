@@ -140,9 +140,10 @@ const summary = (c) => `CID ${c.cid} "${c.name}" (${c.ccat}, ${c.size} bytes, st
 // Newest confirmed file in a dynasty's storage whose name ends with `suffix` and that was created at or after `since`
 // (unix seconds): the coaching carousel's .contract packages (dod.mjs). A file without an owner group counts when one
 // of `owners` (the dynasty's members) created it.
-export function latestContent({ group, suffix, since = 0, owners = [] }) {
+// owner: only that user's files (a joiner's .userdepth uploads, dod.mjs memberFileEdits).
+export function latestContent({ group, suffix, since = 0, owners = [], owner = null }) {
   return Object.values(store.contents)
-    .filter((c) => c.confirmed && c.name.endsWith(suffix) && c.cdat >= since && (c.group ? c.group.id === group : owners.includes(c.owner)))
+    .filter((c) => c.confirmed && c.name.endsWith(suffix) && c.cdat >= since && (owner == null || c.owner === owner) && (c.group ? c.group.id === group : owners.includes(c.owner)))
     .sort((a, b) => b.cid - a.cid)[0] ?? null;
 }
 
@@ -167,6 +168,17 @@ export function publishContent(likeCid, bytes) {
   const c = { ...JSON.parse(JSON.stringify(like)), cid, cdat: now(), udat: now(), size: bytes.length, status: 1, confirmed: true, uploadedBy: 'league', basedOn: like.cid };
   store.contents[cid] = c; save();
   return c;
+}
+
+// A copy the league itself published (publishContent) that nothing names any more, such as a joiner's copy of a
+// dynasty file the commissioner has since replaced. A file a console uploaded is never removed here.
+export function discardPublished(cid) {
+  const c = find(cid);
+  if (!c || c.uploadedBy !== 'league') return false;
+  delete store.contents[String(c.cid)];
+  try { fs.rmSync(blobPath(c.cid), { force: true }); } catch { /* already gone */ }
+  save();
+  return true;
 }
 
 export function handleLocker({ p, body, session, reply, replyError }) {

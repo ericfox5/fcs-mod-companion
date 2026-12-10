@@ -8,7 +8,7 @@ import http from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { once } from 'node:events';
-import { tmpDir, ticket, player, sleep, until } from './testkit.mjs';
+import { tmpDir, ticket, player, sleep, until, isReset } from './testkit.mjs';
 
 const DIR = tmpDir('review-dynasty');
 const PRIVATE = path.join(DIR, 'private');
@@ -292,9 +292,11 @@ test('Locker: deleted files count toward the quota; uploads go to disk as they a
     assert.equal(await put(big.url, 1000), 200, 'the link works again once the first upload is done');
     // no declared length: stopped when it passes the limit, without reading the rest
     const endless = http.request({ host: f.url.hostname, port: f.url.port, path: f.url.pathname + f.url.search, method: 'POST', headers: { 'transfer-encoding': 'chunked' } });
-    const endlessDone = new Promise((resolve) => { endless.on('response', (res) => { res.resume(); resolve(res.statusCode); }); endless.on('error', () => resolve('closed')); });
+    const refusals = () => logged.filter((l) => l.includes(`upload for CID ${f.cid} refused (`) && /over the storage quota|too large/.test(l)).length, refusedBefore = refusals();
+    const endlessDone = new Promise((resolve) => { endless.on('response', (res) => { res.resume(); resolve(res.statusCode); }); endless.on('error', (e) => resolve(isReset(e) ? 'reset' : `error ${e.code ?? e.message}`)); });
     for (let i = 0; i < 40 && !endless.destroyed; i++) { endless.write(Buffer.alloc(1000, 3)); await sleep(5); }
-    assert.equal(await endlessDone, 413); endless.destroy();
+    assert.ok([413, 'reset'].includes(await endlessDone)); endless.destroy(); // a reset can overtake the 413 (testkit isReset)
+    assert.equal(refusals(), refusedBefore + 1, 'the server refused it');
     await until(() => temps().length === 0, { what: 'the temp file of the refused upload to be removed' });
     assert.equal(locker.getContent(f.cid).size, 1000, 'the stored file is untouched by the refused upload');
     assert.ok(onDisk() <= quota.lockerQuotaBytes);
