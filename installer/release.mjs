@@ -11,6 +11,7 @@ import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { verifyChecksum, writeChecksum } from './checksum.mjs';
+import { assertNoLocalPaths } from './no-local-paths.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -60,6 +61,8 @@ const tag = `v${next.join('.')}`;
 if (taken.has(tag)) throw new Error(`release ${tag} already exists`);
 const notes = fs.readFileSync(path.join(here, 'RELEASE.md'), 'utf8').replaceAll('{{VERSION}}', tag).replaceAll('{{BUILT}}', built).replaceAll('{{SHA256}}', sha).replaceAll('{{SIZE}}', (bytes.length / 1048576).toFixed(0));
 const notesFile = path.join(here, 'dist', 'release-notes.md'); fs.writeFileSync(notesFile, notes);
+// nothing goes up that carries this PC's folder or user names (installer/no-local-paths.mjs)
+assertNoLocalPaths([exe, sum.file, notesFile]);
 console.log(`release ${tag}: ${exe} (${(bytes.length / 1048576).toFixed(0)} MB, sha256 ${sha.slice(0, 16)}...), commit ${head.slice(0, 7)}`);
 must('gh', ['release', 'create', tag, exe, sum.file, '--target', head, '--title', `FCS mod add-ons ${tag}`, '--notes-file', notesFile, ...(has('draft') ? ['--draft'] : ['--latest'])], { stdio: ['ignore', 'pipe', 'pipe'] });
 const repo = must('gh', ['repo', 'view', '--json', 'nameWithOwner', '--jq', '.nameWithOwner']);
