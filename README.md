@@ -46,10 +46,10 @@ You need: a Windows PC and RPCS3 (tested with version 0.0.29, build 15767) with 
    join code (see [Join a league](#join-a-league)); leave it empty to play offline. Click **Install**.
 5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where the FCS mod was in the game list.
 
-**What FCS.exe downloads:** the game data, about 6.0 GB, from this repository's
-[data-2.0.2 release](https://github.com/ericfox5/fcs-mod-companion/releases/tag/data-2.0.2). You do not need to
+**What FCS.exe downloads:** the game data, about 6.7 GB for a new install (about 218 MB to update 2.0.4), from this
+repository's data releases (data-2.0.2 to data-2.0.5). You do not need to
 download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
-where it left off. The game itself needs about 11 GB of free space. The downloaded files are not needed to play and
+where it left off. The game itself needs about 12.6 GB of free space. The downloaded files are not needed to play and
 may be deleted afterwards.
 
 **Backups and your saves:** everything FCS.exe replaces is copied first to `%LOCALAPPDATA%\fcs-football\backups`.
@@ -140,10 +140,14 @@ from your own copy of the game.
 
 ## Credits
 
-- FCS Football 2.0 is built on Fang's 14Forever engine, used and shared with his permission. 14Forever is built on
-  College Football Revamped.
-- FCS mod work by TheFloridaMan and the Reborn Sports teams: the FCS teams, uniforms and art come from the FCS mod by
-  TheFloridaManCustoms, used with permission.
+- FCS Football 2.0 is built on Fang's 14Forever engine, used and shared with his permission, including its broadcast
+  score bugs (ESPN, SEC Network, CBS, FOX and more). 14Forever is built on College Football Revamped.
+- FCS mod work by TheFloridaMan and the Reborn Sports teams: the FCS teams, uniforms and art (including the cheer flag
+  logos and Indiana State's cheerleaders) come from the FCS mod by TheFloridaManCustoms, used with permission.
+- West Florida and West Georgia uniforms from the CFB Underdogs uniform pack by Coach_Sparks & the CFB Underdogs team.
+- Throwback helmets: uniform templates by Mith, stripe template by YD.
+- FOX score bug nickname art set in Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1).
+  Only the finished pictures are in the game, no font files.
 
 ---
 
