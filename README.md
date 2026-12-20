@@ -1,9 +1,10 @@
 # FCS Online Dynasty
 
-**FCS Football 2.0** is NCAA Football 14 with the FCS teams, built from TheFloridaMan's FCS mod on Fang's 14Forever
-engine, for RPCS3. It brings back **Online Dynasty**: leagues play on a shared league server, so nobody has to run
-one at home. A league website at **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings,
-rosters, stats, recruiting and news update every time the league advances a week.
+**FCS Football** is NCAA Football 14 with the FCS teams, built from TheFloridaMan's FCS mod on Fang's 14Forever
+engine, for RPCS3. Since 3.0, FCS.exe installs the whole game, the FCS mod included. It brings back **Online
+Dynasty**: leagues play on a shared league server, so nobody has to run one at home. A league website at
+**[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
+update every time the league advances a week.
 
 <p align="center">
   <a href="https://github.com/ericfox5/fcs-mod-companion/releases/latest"><img alt="Download FCS.exe" src="https://img.shields.io/github/v/release/ericfox5/fcs-mod-companion?label=Download%20FCS.exe&style=for-the-badge&color=145a33"></a>
@@ -36,25 +37,38 @@ rosters, stats, recruiting and news update every time the league advances a week
 ## Install
 
 You need: a Windows PC and RPCS3 (tested with version 0.0.29, build 15767) with your own NCAA Football 14
-(BLUS31159), its 1.02 update, and TheFloridaMan's FCS mod installed.
+(BLUS31159) and its 1.02 update. The game can be unmodded, or have College Football Revamped V21 or TheFloridaMan's
+FCS mod on it. You do not need to download the FCS mod: FCS.exe brings it.
 
 1. Close RPCS3.
 2. Download **FCS.exe** from the [latest release](https://github.com/ericfox5/fcs-mod-companion/releases/latest)
    and double-click it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
-3. Click **Next**, choose **No, this is a fresh install**, and click **Next** again.
+3. Click **Next**. The page says which NCAA Football 14 it found. Choose **No, this is a fresh install** (if it found
+   more than one copy, choose the one to install from) and click **Next** again.
 4. Check the RPCS3 folder it found (or click **Browse...** to choose it). To play in an online league, paste your
    join code (see [Join a league](#join-a-league)); leave it empty to play offline. Click **Install**.
-5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where the FCS mod was in the game list.
+5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where NCAA Football 14 was in the game
+   list.
 
-**What FCS.exe downloads:** the game data, about 6.9 GB for a new install (about 88 MB to update 2.0.6), from this
-repository's data releases (data-2.0.2 to data-2.0.7). You do not need to
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-3.0.0, and
+data-retail-1 for an unmodded game). How much depends on your game:
+
+| Your NCAA Football 14 | New install |
+|---|---|
+| with TheFloridaMan's FCS mod | about 6.9 GB |
+| with College Football Revamped V21 | about 8.1 GB |
+| unmodded | about 9.4 GB |
+
+Updating from 2.0.7 downloads nothing besides FCS.exe; from 2.0.6 about 88 MB. You do not need to
 download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
 where it left off. The game itself needs about 12.6 GB of free space. The downloaded files are not needed to play and
 may be deleted afterwards.
 
 **Backups and your saves:** everything FCS.exe replaces is copied first to `%LOCALAPPDATA%\fcs-football\backups`.
-Rosters and dynasties from FCS 1.0 and from the FCS mod do not load in 2.0, so FCS.exe moves your BLUS31159 saves
-aside before it installs. To go back to the FCS mod and your old saves, run FCS.exe again and choose **Restore**.
+Rosters and dynasties from FCS 1.0, the FCS mod or College Football Revamped do not load in FCS Football, so the
+first install moves your BLUS31159 saves aside. Over College Football Revamped or another mod, that mod's DLC folders
+are moved aside too. Your FCS 2.0 saves keep working in 3.0. To go back to the game you had and your old saves, run
+FCS.exe again and choose **Restore**.
 
 ### On a real PS3 (HEN or CFW)
 
@@ -144,6 +158,10 @@ from your own copy of the game.
   score bugs (ESPN, SEC Network, CBS, FOX and more). 14Forever is built on College Football Revamped.
 - FCS mod work by TheFloridaMan and the Reborn Sports teams: the FCS teams, uniforms and art (including the cheer flag
   logos and Indiana State's cheerleaders) come from the FCS mod by TheFloridaManCustoms, used with permission.
+- Since 3.0 the download includes the FCS mod by TheFloridaManCustoms and the Reborn Sports team, shared with their
+  permission, so it no longer has to be downloaded separately.
+- The download for an unmodded game carries uniform, stadium and video work from College Football Revamped (V21);
+  all credit for that work goes to the CFBR team.
 - West Florida and West Georgia uniforms from the CFB Underdogs uniform pack by Coach_Sparks & the CFB Underdogs team.
 - Throwback helmets: uniform templates by Mith, stripe template by YD.
 - FOX score bug nickname art set in Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1).
@@ -152,5 +170,6 @@ from your own copy of the game.
 ---
 
 Fan project. Not affiliated with, endorsed by, or sponsored by Electronic Arts, EA SPORTS, the NCAA, or any school or
-conference. Not monetized. You must own NCAA Football 14 to use any of this. The FCS mod is TheFloridaMan's work;
-RPCN and other tools belong to their authors and are not included here.
+conference. Not monetized. You must own NCAA Football 14 to use any of this. The FCS mod is TheFloridaMan's work,
+included in FCS.exe's download with his permission; RPCN and other tools belong to their authors and are not included
+here.
