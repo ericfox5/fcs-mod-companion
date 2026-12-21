@@ -55,11 +55,11 @@ data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 6.9 GB |
+| with TheFloridaMan's FCS mod | about 7.0 GB |
 | with College Football Revamped V21 | about 8.1 GB |
 | unmodded | about 9.4 GB |
 
-Updating from 2.0.7 downloads nothing besides FCS.exe; from 2.0.6 about 88 MB. You do not need to
+Updating from 3.0.0 or 2.0.7 downloads about 12 MB; from 2.0.6 about 100 MB. You do not need to
 download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
 where it left off. The game itself needs about 12.6 GB of free space. The downloaded files are not needed to play and
 may be deleted afterwards.
