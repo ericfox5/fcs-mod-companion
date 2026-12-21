@@ -21,8 +21,11 @@ update every time the league advances a week.
 
 ## What you get
 
-- **138 teams with 2026 rosters**, 90 players a team, and the FCS playoffs, on Fang's 14Forever engine. The roster and
-  crash fixes are built into the game, so there are no RPCS3 patches to turn on. You do not need to install 14Forever.
+- **All 128 FCS teams with 2026 rosters**, 90 players a team, and the FCS playoffs, on Fang's 14Forever engine. The
+  roster and crash fixes are built into the game, so there are no RPCS3 patches to turn on. You do not need to install
+  14Forever.
+- **A real FCS schedule** in the 2026 conferences: conference games, regional non-conference games and a rivalry week,
+  12 games a team (10 in the Ivy League).
 - **Online Dynasty works again.** Create a dynasty, join one, play your games and advance weeks, just like before EA
   shut the servers down.
 - **A league website.** Every member gets an account on [fcs-mod.online](https://fcs-mod.online) with the league's
@@ -50,16 +53,16 @@ FCS mod on it. You do not need to download the FCS mod: FCS.exe brings it.
 5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where NCAA Football 14 was in the game
    list.
 
-**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-3.0.0, and
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-4.0.0, and
 data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 7.0 GB |
-| with College Football Revamped V21 | about 8.1 GB |
-| unmodded | about 9.4 GB |
+| with TheFloridaMan's FCS mod | about 7.1 GB |
+| with College Football Revamped V21 | about 8.3 GB |
+| unmodded | about 9.6 GB |
 
-Updating from 3.0.0 or 2.0.7 downloads about 12 MB; from 2.0.6 about 100 MB. You do not need to
+Updating from 3.0.1 downloads about 123 MB; from 3.0.0, 2.0.7 or 2.0.6 about 135 MB. You do not need to
 download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
 where it left off. The game itself needs about 12.6 GB of free space. The downloaded files are not needed to play and
 may be deleted afterwards.
@@ -67,7 +70,8 @@ may be deleted afterwards.
 **Backups and your saves:** everything FCS.exe replaces is copied first to `%LOCALAPPDATA%\fcs-football\backups`.
 Rosters and dynasties from FCS 1.0, the FCS mod or College Football Revamped do not load in FCS Football, so the
 first install moves your BLUS31159 saves aside. Over College Football Revamped or another mod, that mod's DLC folders
-are moved aside too. Your FCS 2.0 saves keep working in 3.0. To go back to the game you had and your old saves, run
+are moved aside too. FCS 4.0 has its own save names, so start a new dynasty: 2.0 and 3.0 rosters and dynasties stay
+on disk but do not show in 4.0 (FCS 3.0.1 stays downloadable). To go back to the game you had and your old saves, run
 FCS.exe again and choose **Restore**.
 
 ### On a real PS3 (HEN or CFW)
@@ -84,7 +88,9 @@ you to copy back to the console. Steps are in its [README](https://github.com/er
    If FCS Football is already installed, this only writes your sign-in and the league's network settings.
 3. Start FCS Football in RPCS3 and choose **Online Dynasty**. There is no PSN or RPCN sign-in.
 
-Everyone in a dynasty needs FCS 2.0, installed with FCS.exe. FCS 1.0 and 2.0 players cannot share an online dynasty.
+Everyone in a league must play the same FCS version. Leagues made with FCS 4.0 are for FCS 4.0 only, and FCS 4.0
+can't open or join a league made with FCS 3.x or earlier: the league server keeps them apart. To finish an older
+league, play it with FCS 3.0.1; with FCS 4.0, start a new league.
 
 ## Known limits
 
