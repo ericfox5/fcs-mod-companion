@@ -53,16 +53,16 @@ FCS mod on it. You do not need to download the FCS mod: FCS.exe brings it.
 5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where NCAA Football 14 was in the game
    list.
 
-**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-4.0.0, and
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-4.0.1, and
 data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 7.1 GB |
-| with College Football Revamped V21 | about 8.3 GB |
-| unmodded | about 9.6 GB |
+| with TheFloridaMan's FCS mod | about 7.2 GB |
+| with College Football Revamped V21 | about 8.4 GB |
+| unmodded | about 9.7 GB |
 
-Updating from 3.0.1 downloads about 123 MB; from 3.0.0, 2.0.7 or 2.0.6 about 135 MB. You do not need to
+Updating from 4.0.0 downloads about 92 MB; from 3.0.1 about 216 MB; from 3.0.0, 2.0.7 or 2.0.6 about 227 MB. You do not need to
 download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
 where it left off. The game itself needs about 12.6 GB of free space. The downloaded files are not needed to play and
 may be deleted afterwards.
