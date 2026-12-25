@@ -6,6 +6,9 @@ Dynasty**: leagues play on a shared league server, so nobody has to run one at h
 **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
 update every time the league advances a week.
 
+**FCS Football 5.0** is for RPCS3. New in 5.0: [Road to Glory](#road-to-glory), a career mode from high school to an
+FCS school, with a Transfer Portal to our other mods.
+
 <p align="center">
   <a href="https://github.com/ericfox5/fcs-mod-companion/releases/latest"><img alt="Download FCS.exe" src="https://img.shields.io/github/v/release/ericfox5/fcs-mod-companion?label=Download%20FCS.exe&style=for-the-badge&color=145a33"></a>
 </p>
@@ -32,8 +35,13 @@ update every time the league advances a week.
   schedule, scores, rankings, rosters, depth charts, player stats, awards, recruiting boards and news stories.
 - **Your own playbook.** Shape your team's book on the site (formations from any stock book, the sets and plays you
   want, in your order, and plays you draw yourself). The site's game sim uses it at once.
+- **Road to Glory** (new in 5.0): create a player at any position, play a high school season, sign with an FCS school
+  and play his career season after season. Move him to another school, or to one of our other mods, through the
+  **Transfer Portal**. See [Road to Glory](#road-to-glory).
 - **Create-A-Player** in Team Management, with every FCS school and any jersey number from 0 to 99.
-- **The Walter Payton Award** instead of the Heisman in the end-of-season popup, goals and promises.
+- **The Walter Payton Award** instead of the Heisman in the end-of-season popup, goals and promises, and a
+  "W. Payton Watch" on the ESPN tab, in the news and on the news ticker.
+- **Default uniforms completed** for Penn, Dartmouth and Samford (new in 5.0).
 
 <p align="center"><img src="docs/img/site-league.jpg" alt="A league page on fcs-mod.online: this week's games, a news story and last week's scores" width="90%"></p>
 
@@ -53,33 +61,90 @@ FCS mod on it. You do not need to download the FCS mod: FCS.exe brings it.
 5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where NCAA Football 14 was in the game
    list.
 
-**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-4.0.1, and
+**FCS and College Football Revamped in the same RPCS3:** FCS Football uses NCAA Football 14's own game ID, so it
+takes over that game's update folder in RPCS3. Any other copy of NCAA Football 14 in the same RPCS3 (College Football
+Revamped, an unmodded game) then starts with FCS Football's files and stops working properly, and every copy shows up
+as "NCAA Football 14" with the FCS icon. FCS.exe warns you when it finds another copy, and its last page tells you which
+row is FCS. To keep College Football Revamped, install FCS Football into a second RPCS3 folder with one NCAA Football 14
+and its 1.02 update in it.
+
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.0, and
 data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 7.2 GB |
-| with College Football Revamped V21 | about 8.4 GB |
-| unmodded | about 9.7 GB |
+| with TheFloridaMan's FCS mod | about 7.9 GB |
+| with College Football Revamped V21 | about 9.1 GB |
+| unmodded | about 10.4 GB |
 
-Updating from 4.0.0 downloads about 92 MB; from 3.0.1 about 216 MB; from 3.0.0, 2.0.7 or 2.0.6 about 227 MB. You do not need to
-download those files yourself. FCS.exe checks every file before it uses it, and a download that stopped carries on
-where it left off. The game itself needs about 12.6 GB of free space. The downloaded files are not needed to play and
-may be deleted afterwards.
+Updating from 4.0.1 downloads about 770 MB; from 4.0.0 about 860 MB; from 3.0.1, 3.0.0, 2.0.7, 2.0.6 or 2.0.5 about
+1.0 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
+that stopped carries on where it left off. The game itself needs about 12.9 GB of free space. The downloaded files are
+not needed to play and may be deleted afterwards.
 
 **Backups and your saves:** everything FCS.exe replaces is copied first to `%LOCALAPPDATA%\fcs-football\backups`.
 Rosters and dynasties from FCS 1.0, the FCS mod or College Football Revamped do not load in FCS Football, so the
 first install moves your BLUS31159 saves aside. Over College Football Revamped or another mod, that mod's DLC folders
-are moved aside too. FCS 4.0 has its own save names, so start a new dynasty: 2.0 and 3.0 rosters and dynasties stay
-on disk but do not show in 4.0 (FCS 3.0.1 stays downloadable). To go back to the game you had and your old saves, run
-FCS.exe again and choose **Restore**.
+are moved aside too. 2.0 and 3.0 rosters and dynasties stay on disk but do not show in 4.0 or 5.0 (FCS 3.0.1 stays
+downloadable). To go back to the game you had and your old saves, run FCS.exe again and choose **Restore**.
+
+**Updating from 4.0:** run the new FCS.exe; it downloads only what changed. Your 4.0 dynasties keep working in 5.0
+and keep their save names. If you edited the roster file that came with FCS Football, the update leaves your file as
+it is.
 
 ### On a real PS3 (HEN or CFW)
 
-FCS Football 2.0 is for RPCS3; the PS3 version is updated separately. For now, the
+FCS Football 5.0 is for RPCS3; the PS3 version is updated separately. For now, the
 [FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest) patches your own `EBOOT.BIN` with
 the FCS 1.0 game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a roster save, for
 you to copy back to the console. Steps are in its [README](https://github.com/ericfox5/fcs-ps3-patcher#readme).
+
+## Road to Glory
+
+Road to Glory is the third tile on the main menu, next to Play Now and Dynasty.
+
+![Road to Glory on the main menu](docs/img/rtg/01-menu.jpg)
+
+| | |
+|---|---|
+| ![Create a player and pick your high school](docs/img/rtg/02-create-player.jpg) | ![A high school game](docs/img/rtg/03-high-school.jpg) |
+| ![Signing Day offers](docs/img/rtg/04-signing-day.jpg) | ![Playing as a lineman](docs/img/rtg/05-lineman.jpg) |
+| ![Transfer Portal: Choose Your New School](docs/img/rtg/07-new-school.jpg) | ![W. Payton Watch on the ESPN tab](docs/img/rtg/09-payton-watch.jpg) |
+
+**Start a career:**
+
+1. On the main menu choose **Road to Glory**, then **Create New Player**.
+2. Pick any position, kicker, punter and offensive line included. Under **Your School**, pick one of 64 made-up high
+   schools; each has its own uniform and logo, and the preview shows your player in it.
+   Kickers, punters and linemen play high school with ratings that fit the Tendency you pick here (Power, Balanced,
+   Accurate; Run Block, Balanced, Pass Block), and start college with them.
+3. Play your high school season. Good games earn recruiting points and scholarship offers.
+4. On **Signing Day**, pick one of the FCS schools that offered you a scholarship and sign.
+5. Play his college career week by week: practice, play the games and reach the goals for his position. Kickers,
+   punters and linemen get their own goals and earn Skill XP in practice too, and the camera stays close behind them
+   from the first snap.
+
+**Use Existing Player** starts a career as any player on any team's roster instead.
+
+Save with **RTG SETUP > Save Road to Glory**. Road to Glory saves (`BLUS31159-RG8-...`) are separate from your
+dynasties. A career carries on into the next season; between seasons the game works through the off-season on its
+own. Road to Glory is played offline.
+
+### Transfer Portal
+
+1. After your team's last regular-season game, choose **RTG SETUP > Transfer** and pick a save slot. Your player goes
+   into the transfer portal.
+2. On the main menu choose **Road to Glory > Transfer Portal**. It shows the players in the portal from FCS Football
+   and from [D2 Football](https://github.com/ericfox5/division-2-football-mod),
+   [D3 Football](https://github.com/ericfox5/division-3-football-mod),
+   [NAIA Football](https://github.com/ericfox5/naia-football-mod) and
+   [Fang's 14Forever](https://github.com/ericfox5/fangs-14forever-football), when they are installed in the same
+   RPCS3. The other mods join the portal as their Road to Glory versions come out (D2 Football 3.0, D3 Football 5.0,
+   NAIA Football 3.0 and Fang's 14Forever 2.0).
+3. Pick a player. **Choose Your New School** shows his last season, his class for next season and the schools that
+   offer him a spot; the School row lets you pick any other school too, and the preview shows him in its uniform.
+4. Commit. His new career starts the next season at that school. His ratings are scaled by position to his new
+   division, he keeps his class (a junior becomes a senior), and he takes his place on the depth chart by rating.
 
 ## Join a league
 
@@ -88,18 +153,20 @@ you to copy back to the console. Steps are in its [README](https://github.com/er
    If FCS Football is already installed, this only writes your sign-in and the league's network settings.
 3. Start FCS Football in RPCS3 and choose **Online Dynasty**. There is no PSN or RPCN sign-in.
 
-Everyone in a league must play the same FCS version. Leagues made with FCS 4.0 are for FCS 4.0 only, and FCS 4.0
-can't open or join a league made with FCS 3.x or earlier: the league server keeps them apart. To finish an older
-league, play it with FCS 3.0.1; with FCS 4.0, start a new league.
+FCS 5.0 joins the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
+together. FCS 4.0 and 5.0 can't open or join a league made with FCS 3.x or earlier: the league server keeps them
+apart. To finish an older league, play it with FCS 3.0.1.
 
 ## Known limits
 
-- FCS Football 2.0 is for RPCS3. The PS3 version is updated separately.
+- FCS Football 5.0 is for RPCS3. The PS3 version is updated separately.
 - The ESPN "Heisman Winner" page keeps its old name.
 - Advancing the off-season one stage at a time can stop from the second off-season on. Advance straight to
   Pre-Season and answer Yes instead.
 - Southern's stadium has Alabama Crimson Tide signs on the wall, and its Play Now offense is called Alabama. This
   comes from the FCS mod and is the same in FCS 1.0.
+- Road to Glory: in a long career, team rosters get a little smaller each season, and the high school coin toss
+  still says "College Football".
 
 ## FCS 1.0 (FCS-online.exe)
 
@@ -160,7 +227,7 @@ from your own copy of the game.
 
 ## Credits
 
-- FCS Football 2.0 is built on Fang's 14Forever engine, used and shared with his permission, including its broadcast
+- FCS Football is built on Fang's 14Forever engine, used and shared with his permission, including its broadcast
   score bugs (ESPN, SEC Network, CBS, FOX and more). 14Forever is built on College Football Revamped.
 - FCS mod work by TheFloridaMan and the Reborn Sports teams: the FCS teams, uniforms and art (including the cheer flag
   logos and Indiana State's cheerleaders) come from the FCS mod by TheFloridaManCustoms, used with permission.
@@ -170,6 +237,16 @@ from your own copy of the game.
   all credit for that work goes to the CFBR team.
 - West Florida and West Georgia uniforms from the CFB Underdogs uniform pack by Coach_Sparks & the CFB Underdogs team.
 - Throwback helmets: uniform templates by Mith, stripe template by YD.
+- Road to Glory and Transfer Portal menu art by Eric Fox. Road to Glory high school uniforms use the uniform templates
+  by Mith, the stripe template by YD and adidas WVN A1/Tiretread templates by Slab.
+- Road to Glory high school wordmarks are lettered with open-license fonts (SIL Open Font License): Graduate (Eduardo
+  Tunni), Black Ops One (James Grieshaber and Eben Sorkin), Anton and Bowlby One SC and Holtwood One SC (Vernon Adams),
+  Bungee (David Jonathan Ross), Alfa Slab One (JM Sole), Teko (Indian Type Foundry), Rye (Sorkin Type), Racing Sans
+  One (Pablo Impallari and Rodrigo Fuenzalida), Russo One (Jovanny Lemonad), Squada One (Admix Designs), Lobster and
+  Kaushan Script (Pablo Impallari), Staatliches (Brian LaRossa and Erica Carras), Saira Stencil One (Omnibus-Type)
+  and Mr Dafoe (Sudtipos). Only the finished pictures are in the game, no font files. The high school names and logos
+  are made up; the outfitter marks on their uniforms (Nike, adidas, Under Armour, New Balance, Jordan) belong to
+  their owners.
 - FOX score bug nickname art set in Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1).
   Only the finished pictures are in the game, no font files.
 
