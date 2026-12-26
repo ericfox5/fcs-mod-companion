@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="236" height="40" viewBox="0 0 236 40" role="img" aria-label="All 128 teams">
+<title>All 128 teams</title>
+<style>
+.sweep{animation:sweep 5s ease-in-out infinite}
+.ball{transform-origin:28px 20px;animation:rock 2.5s ease-in-out infinite}
+@keyframes sweep{0%,20%{transform:translateX(-70px)}70%,100%{transform:translateX(276px)}}
+@keyframes rock{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(14deg)}}
+@media (prefers-reduced-motion:reduce){.sweep,.ball{animation:none}.sweep{opacity:0}}
+text{font-family:'Arial Black','Segoe UI Black','Helvetica Neue',Arial,sans-serif;font-weight:900}
+</style>
+<defs>
+<linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f7a48"/><stop offset="1" stop-color="#0f4527"/></linearGradient>
+<linearGradient id="shine" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".45"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="clip"><rect x="4" y="4" width="228" height="32" rx="16"/></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="235" height="39" rx="19.5" fill="#161616"/>
+<rect x="2" y="2" width="232" height="36" rx="18" fill="#fff"/>
+<rect x="4" y="4" width="228" height="32" rx="16" fill="url(#body)"/>
+<rect x="6.5" y="6.5" width="223" height="27" rx="13.5" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1" stroke-dasharray="3 2"/>
+<g clip-path="url(#clip)"><g transform="skewX(-24)"><rect class="sweep" x="0" y="0" width="46" height="40" fill="url(#shine)"/></g></g>
+<g class="ball"><ellipse cx="28" cy="20" rx="11" ry="7" fill="#fff"/><path d="M21 20h14" stroke="#145a33" stroke-width="1.4"/><path d="M24.5 18v4M27 18v4M29.5 18v4M32 18v4" stroke="#145a33" stroke-width="1.2" stroke-linecap="round"/></g>
+<text x="47" y="26.5" font-size="16" fill="#000" fill-opacity=".35" textLength="170" lengthAdjust="spacingAndGlyphs" transform="translate(1 1)">ALL 128 TEAMS</text>
+<text x="47" y="26.5" font-size="16" fill="#fff" textLength="170" lengthAdjust="spacingAndGlyphs">ALL 128 TEAMS</text>
+</svg>
