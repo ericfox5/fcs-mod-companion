@@ -6,7 +6,8 @@ Dynasty**: leagues play on a shared league server, so nobody has to run one at h
 **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
 update every time the league advances a week.
 
-**FCS Football 5.1** is for RPCS3. New in 5.1: FCS Football has its own entry in RPCS3, next to NCAA Football 14 and
+**FCS Football 5.2** is for RPCS3. New in 5.2: Robert Morris wears its real uniforms, 13 more teams get uniform updates,
+and four team names are spelled right. New in 5.1: FCS Football has its own entry in RPCS3, next to NCAA Football 14 and
 College Football Revamped (see [FCS Football next to NCAA Football 14](#fcs-football-next-to-ncaa-football-14)). New in
 5.0: [Road to Glory](#road-to-glory), a career mode from high school to an FCS school, with a Transfer Portal to our
 other mods.
@@ -46,6 +47,9 @@ other mods.
 - **Default uniforms completed** for Penn, Dartmouth and Samford (new in 5.0).
 - **Its own entry in RPCS3** (new in 5.1): FCS Football sits next to NCAA Football 14 and College Football Revamped
   with its own game data and saves; an install of an earlier version is moved over by itself.
+- **Uniform updates** (new in 5.2): Robert Morris's real uniforms (2025 navy, white and red, the 2019 grey alternate with its
+  flag helmet and the 2024 navy alternate), new helmets for Central Connecticut, Duquesne and Wagner, new alternates, and updates for New Haven,
+  Chicago State, Stonehill, Drake, Sacred Heart, Merrimack, Mercyhurst, Davidson, Presbyterian and St. Thomas (MN).
 
 <p align="center"><img src="docs/img/site-league.jpg" alt="A league page on fcs-mod.online: this week's games, a news story and last week's scores" width="90%"></p>
 
@@ -178,7 +182,7 @@ other mods.
 <td align="center" valign="top" width="110"><img src="docs/img/teams/houston-christian.png" width="48" height="48" alt="Huskies" title="Huskies"><br><sub>Houston Christian</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/incarnate-word.png" width="48" height="48" alt="Cardinals" title="Cardinals"><br><sub>Incarnate Word</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/lamar.png" width="48" height="48" alt="Cardinals" title="Cardinals"><br><sub>Lamar</sub></td>
-<td align="center" valign="top" width="110"><img src="docs/img/teams/mcneese-state.png" width="48" height="48" alt="Cowboys" title="Cowboys"><br><sub>Mcneese State</sub></td>
+<td align="center" valign="top" width="110"><img src="docs/img/teams/mcneese-state.png" width="48" height="48" alt="Cowboys" title="Cowboys"><br><sub>McNeese State</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/nicholls.png" width="48" height="48" alt="Colonels" title="Colonels"><br><sub>Nicholls</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/northwestern-state.png" width="48" height="48" alt="Demons" title="Demons"><br><sub>Northwestern State</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/southeastern-louisiana.png" width="48" height="48" alt="Lions" title="Lions"><br><sub>Southeastern Louisiana</sub></td>
@@ -202,7 +206,7 @@ other mods.
 </tr>
 <tr>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/miss-valley-state.png" width="48" height="48" alt="Delta Devils" title="Delta Devils"><br><sub>Miss Valley State</sub></td>
-<td align="center" valign="top" width="110"><img src="docs/img/teams/prarie-view-am.png" width="48" height="48" alt="Panthers" title="Panthers"><br><sub>Prarie View A&amp;M</sub></td>
+<td align="center" valign="top" width="110"><img src="docs/img/teams/prairie-view-am.png" width="48" height="48" alt="Panthers" title="Panthers"><br><sub>Prairie View A&amp;M</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/southern.png" width="48" height="48" alt="Jaguars" title="Jaguars"><br><sub>Southern</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/texas-southern.png" width="48" height="48" alt="Tigers" title="Tigers"><br><sub>Texas Southern</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/uapb.png" width="48" height="48" alt="Golden Lions" title="Golden Lions"><br><sub>UAPB</sub></td>
@@ -254,10 +258,10 @@ other mods.
 </tr>
 <tr>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/south-carolina-state.png" width="48" height="48" alt="Bulldogs" title="Bulldogs"><br><sub>South Carolina State</sub></td>
-<td align="center" valign="top" width="110"><img src="docs/img/teams/st-thomas-mn.png" width="48" height="48" alt="Tommies" title="Tommies"><br><sub>St. Thomas(MN)</sub></td>
+<td align="center" valign="top" width="110"><img src="docs/img/teams/st-thomas-mn.png" width="48" height="48" alt="Tommies" title="Tommies"><br><sub>St. Thomas (MN)</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/stetson.png" width="48" height="48" alt="Hatters" title="Hatters"><br><sub>Stetson</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/stonehill.png" width="48" height="48" alt="Skyhawks" title="Skyhawks"><br><sub>Stonehill</sub></td>
-<td align="center" valign="top" width="110"><img src="docs/img/teams/valporaiso.png" width="48" height="48" alt="Beacons" title="Beacons"><br><sub>Valporaiso</sub></td>
+<td align="center" valign="top" width="110"><img src="docs/img/teams/valparaiso.png" width="48" height="48" alt="Beacons" title="Beacons"><br><sub>Valparaiso</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/wagner.png" width="48" height="48" alt="Seahawks" title="Seahawks"><br><sub>Wagner</sub></td>
 </tr>
 </table>
@@ -291,17 +295,17 @@ FCS 2.0 to 5.0 took NCAA Football 14's place in RPCS3 instead. If you have one o
 Glory careers come along, and NCAA Football 14 gets back its own game data, the saves the first install moved aside
 and its line in the game list. An online league set up in 5.0 stays set up.
 
-**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.1, and
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.2, and
 data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 8.0 GB |
-| with College Football Revamped V21 | about 9.2 GB |
-| unmodded | about 10.5 GB |
+| with TheFloridaMan's FCS mod | about 8.5 GB |
+| with College Football Revamped V21 | about 9.7 GB |
+| unmodded | about 11.0 GB |
 
-Updating from 5.0 downloads about 34 MB; from 4.0.1 about 800 MB; from 4.0.0 about 890 MB; from 3.0.1, 3.0.0, 2.0.7,
-2.0.6 or 2.0.5 about 1.0 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
+Updating from 5.1 downloads about 58 MB; from 5.0 about 600 MB; from 4.0.1 about 1.4 GB; from 4.0.0 about 1.5 GB; from
+3.0.1, 3.0.0, 2.0.7 or 2.0.6 about 1.6 to 1.7 GB; from 2.0.5 about 1.9 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
 that stopped carries on where it left off. The game itself needs about 12.9 GB of free space. The downloaded files are
 not needed to play and may be deleted afterwards.
 
@@ -321,7 +325,7 @@ NCAA Football 14 is not affected.
 
 ### On a real PS3 (HEN or CFW)
 
-FCS Football 5.1 is for RPCS3; the PS3 version is updated separately. For now, the
+FCS Football 5.2 is for RPCS3; the PS3 version is updated separately. For now, the
 [FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest) patches your own `EBOOT.BIN` with
 the FCS 1.0 game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a roster save, for
 you to copy back to the console. Steps are in its [README](https://github.com/ericfox5/fcs-ps3-patcher#readme).
@@ -380,13 +384,15 @@ own. Road to Glory is played offline.
    If FCS Football is already installed, this only writes your sign-in and the league's network settings.
 3. Start FCS Football in RPCS3 and choose **Online Dynasty**. There is no PSN or RPCN sign-in.
 
-FCS 5.1 and 5.0 join the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
+FCS 5.2, 5.1 and 5.0 join the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
 together. FCS 4.0 and later can't open or join a league made with FCS 3.x or earlier: the league server keeps them
 apart. To finish an older league, play it with FCS 3.0.1.
 
 ## Known limits
 
-- FCS Football 5.1 is for RPCS3. The PS3 version is updated separately.
+- FCS Football 5.2 is for RPCS3. The PS3 version is updated separately.
+- Dynasties started before 5.2 keep the old spellings of Prairie View A&M, McNeese State, Valparaiso and St. Thomas (MN):
+  team names are stored in the dynasty save.
 - Draft classes are saved as `FCSF00026-DRAFT-...`. For Madden 25 to list one, rename its folder in RPCS3's savedata
   folder to `BLUS31159-DRAFT-...`.
 - The ESPN "Heisman Winner" page keeps its old name.
@@ -478,6 +484,9 @@ from your own copy of the game.
   their owners.
 - FOX score bug nickname art set in Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1).
   Only the finished pictures are in the game, no font files.
+- The 5.2 uniform updates use the uniform templates by Mith and the stripe template by YD. Robert Morris's chest wordmarks
+  are lettered from Graduate (Eduardo Tunni) and Cinzel (Natanael Gama), SIL Open Font License; only the finished pictures
+  are in the game, no font files. School marks belong to their schools.
 
 ---
 
