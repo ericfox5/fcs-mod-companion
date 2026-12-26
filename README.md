@@ -6,8 +6,10 @@ Dynasty**: leagues play on a shared league server, so nobody has to run one at h
 **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
 update every time the league advances a week.
 
-**FCS Football 5.0** is for RPCS3. New in 5.0: [Road to Glory](#road-to-glory), a career mode from high school to an
-FCS school, with a Transfer Portal to our other mods.
+**FCS Football 5.1** is for RPCS3. New in 5.1: FCS Football has its own entry in RPCS3, next to NCAA Football 14 and
+College Football Revamped (see [FCS Football next to NCAA Football 14](#fcs-football-next-to-ncaa-football-14)). New in
+5.0: [Road to Glory](#road-to-glory), a career mode from high school to an FCS school, with a Transfer Portal to our
+other mods.
 
 <p align="center">
   <a href="https://github.com/ericfox5/fcs-mod-companion/releases/latest"><img alt="Download FCS.exe" src="https://img.shields.io/github/v/release/ericfox5/fcs-mod-companion?label=Download%20FCS.exe&style=for-the-badge&color=145a33"></a>
@@ -42,6 +44,8 @@ FCS school, with a Transfer Portal to our other mods.
 - **The Walter Payton Award** instead of the Heisman in the end-of-season popup, goals and promises, and a
   "W. Payton Watch" on the ESPN tab, in the news and on the news ticker.
 - **Default uniforms completed** for Penn, Dartmouth and Samford (new in 5.0).
+- **Its own entry in RPCS3** (new in 5.1): FCS Football sits next to NCAA Football 14 and College Football Revamped
+  with its own game data and saves; an install of an earlier version is moved over by itself.
 
 <p align="center"><img src="docs/img/site-league.jpg" alt="A league page on fcs-mod.online: this week's games, a news story and last week's scores" width="90%"></p>
 
@@ -56,45 +60,53 @@ FCS mod on it. You do not need to download the FCS mod: FCS.exe brings it.
    and double-click it. If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
 3. Click **Next**. The page says which NCAA Football 14 it found. Choose **No, this is a fresh install** (if it found
    more than one copy, choose the one to install from) and click **Next** again.
-4. Check the RPCS3 folder it found (or click **Browse...** to choose it). To play in an online league, paste your
-   join code (see [Join a league](#join-a-league)); leave it empty to play offline. Click **Install**.
-5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is where NCAA Football 14 was in the game
-   list.
+4. Check the RPCS3 folder it found (or click **Browse...** to choose it) and the folder for FCS Football. To play in an
+   online league, paste your join code (see [Join a league](#join-a-league)); leave it empty to play offline. Click
+   **Install**.
+5. When it says it is done, click **Finish**. Open RPCS3: **FCS Football** is in the game list, next to NCAA Football 14.
 
-**FCS and College Football Revamped in the same RPCS3:** FCS Football uses NCAA Football 14's own game ID, so it
-takes over that game's update folder in RPCS3. Any other copy of NCAA Football 14 in the same RPCS3 (College Football
-Revamped, an unmodded game) then starts with FCS Football's files and stops working properly, and every copy shows up
-as "NCAA Football 14" with the FCS icon. FCS.exe warns you when it finds another copy, and its last page tells you which
-row is FCS. To keep College Football Revamped, install FCS Football into a second RPCS3 folder with one NCAA Football 14
-and its 1.02 update in it.
+### FCS Football next to NCAA Football 14
 
-**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.0, and
+FCS Football is its own game in RPCS3: its own entry **FCS Football** in the game list (title ID FCSF00026), its own
+game data and its own saves. Your NCAA Football 14, with or without College Football Revamped, stays as it is and keeps
+working next to it.
+
+FCS 2.0 to 5.0 took NCAA Football 14's place in RPCS3 instead. If you have one of those, run the new FCS.exe and choose
+**Yes, update my install**: it moves FCS Football to its own entry by itself. Your FCS dynasties, roster and Road to
+Glory careers come along, and NCAA Football 14 gets back its own game data, the saves the first install moved aside
+and its line in the game list. An online league set up in 5.0 stays set up.
+
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.1, and
 data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 7.9 GB |
-| with College Football Revamped V21 | about 9.1 GB |
-| unmodded | about 10.4 GB |
+| with TheFloridaMan's FCS mod | about 8.0 GB |
+| with College Football Revamped V21 | about 9.2 GB |
+| unmodded | about 10.5 GB |
 
-Updating from 4.0.1 downloads about 770 MB; from 4.0.0 about 860 MB; from 3.0.1, 3.0.0, 2.0.7, 2.0.6 or 2.0.5 about
-1.0 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
+Updating from 5.0 downloads about 34 MB; from 4.0.1 about 800 MB; from 4.0.0 about 890 MB; from 3.0.1, 3.0.0, 2.0.7,
+2.0.6 or 2.0.5 about 1.0 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
 that stopped carries on where it left off. The game itself needs about 12.9 GB of free space. The downloaded files are
 not needed to play and may be deleted afterwards.
 
-**Backups and your saves:** everything FCS.exe replaces is copied first to `%LOCALAPPDATA%\fcs-football\backups`.
-Rosters and dynasties from FCS 1.0, the FCS mod or College Football Revamped do not load in FCS Football, so the
-first install moves your BLUS31159 saves aside. Over College Football Revamped or another mod, that mod's DLC folders
-are moved aside too. 2.0 and 3.0 rosters and dynasties stay on disk but do not show in 4.0 or 5.0 (FCS 3.0.1 stays
-downloadable). To go back to the game you had and your old saves, run FCS.exe again and choose **Restore**.
+**Your saves:** FCS Football's saves are its own (`FCSF00026-...`). Rosters and dynasties from FCS 1.0, the FCS mod
+or College Football Revamped do not load in FCS Football; 2.0 and 3.0 rosters and dynasties do not show in 4.0 or
+later (FCS 3.0.1 stays downloadable). When FCS.exe moves a 2.0 to 5.0 install over, what that install had copied to
+`%LOCALAPPDATA%\fcs-football\backups` goes back into NCAA Football 14, and a record of every file it moves stays
+there. Draft classes for Madden 25 stay where Madden 25 looks for them.
 
-**Updating from 4.0:** run the new FCS.exe; it downloads only what changed. Your 4.0 dynasties keep working in 5.0
-and keep their save names. If you edited the roster file that came with FCS Football, the update leaves your file as
-it is.
+**Updating from 5.0 or earlier:** run the new FCS.exe; it downloads only what changed. Your dynasties keep working
+and carry their names over (`BLUS31159-DYNA128-...` becomes `FCSF00026-DYNA128-...`). If you edited the roster file
+that came with FCS Football, the update leaves your file as it is.
+
+**Removing FCS Football:** delete its game folder, `dev_hdd0\game\FCSF00026` in your RPCS3 folder and the
+`FCSF00026-...` saves. `FCS.exe --uninstall-config` (from a command prompt) takes it out of RPCS3's game list. Your
+NCAA Football 14 is not affected.
 
 ### On a real PS3 (HEN or CFW)
 
-FCS Football 5.0 is for RPCS3; the PS3 version is updated separately. For now, the
+FCS Football 5.1 is for RPCS3; the PS3 version is updated separately. For now, the
 [FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest) patches your own `EBOOT.BIN` with
 the FCS 1.0 game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a roster save, for
 you to copy back to the console. Steps are in its [README](https://github.com/ericfox5/fcs-ps3-patcher#readme).
@@ -126,7 +138,7 @@ Road to Glory is the third tile on the main menu, next to Play Now and Dynasty.
 
 **Use Existing Player** starts a career as any player on any team's roster instead.
 
-Save with **RTG SETUP > Save Road to Glory**. Road to Glory saves (`BLUS31159-RG8-...`) are separate from your
+Save with **RTG SETUP > Save Road to Glory**. Road to Glory saves (`FCSF00026-RG8-...`) are separate from your
 dynasties. A career carries on into the next season; between seasons the game works through the off-season on its
 own. Road to Glory is played offline.
 
@@ -153,13 +165,15 @@ own. Road to Glory is played offline.
    If FCS Football is already installed, this only writes your sign-in and the league's network settings.
 3. Start FCS Football in RPCS3 and choose **Online Dynasty**. There is no PSN or RPCN sign-in.
 
-FCS 5.0 joins the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
-together. FCS 4.0 and 5.0 can't open or join a league made with FCS 3.x or earlier: the league server keeps them
+FCS 5.1 and 5.0 join the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
+together. FCS 4.0 and later can't open or join a league made with FCS 3.x or earlier: the league server keeps them
 apart. To finish an older league, play it with FCS 3.0.1.
 
 ## Known limits
 
-- FCS Football 5.0 is for RPCS3. The PS3 version is updated separately.
+- FCS Football 5.1 is for RPCS3. The PS3 version is updated separately.
+- Draft classes are saved as `FCSF00026-DRAFT-...`. For Madden 25 to list one, rename its folder in RPCS3's savedata
+  folder to `BLUS31159-DRAFT-...`.
 - The ESPN "Heisman Winner" page keeps its old name.
 - Advancing the off-season one stage at a time can stop from the second off-season on. Advance straight to
   Pre-Season and answer Yes instead.
