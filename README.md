@@ -6,8 +6,9 @@ Dynasty**: leagues play on a shared league server, so nobody has to run one at h
 **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
 update every time the league advances a week.
 
-**FCS Football 5.2** is for RPCS3. New in 5.2: Robert Morris wears its real uniforms, 13 more teams get uniform updates,
-and four team names are spelled right. New in 5.1: FCS Football has its own entry in RPCS3, next to NCAA Football 14 and
+**FCS Football 5.3** is for RPCS3. New in 5.3: the right stadium towns for Robert Morris and ten more teams, a small school
+stadium for five teams that played in Colorado State's, and their own team ratings. New in 5.2: Robert Morris wears its real
+uniforms, 13 more teams get uniform updates, and four team names are spelled right. New in 5.1: FCS Football has its own entry in RPCS3, next to NCAA Football 14 and
 College Football Revamped (see [FCS Football next to NCAA Football 14](#fcs-football-next-to-ncaa-football-14)). New in
 5.0: [Road to Glory](#road-to-glory), a career mode from high school to an FCS school, with a Transfer Portal to our
 other mods.
@@ -50,6 +51,9 @@ other mods.
 - **Uniform updates** (new in 5.2): Robert Morris's real uniforms (2025 navy, white and red, the 2019 grey alternate with its
   flag helmet and the 2024 navy alternate), new helmets for Central Connecticut, Duquesne and Wagner, new alternates, and updates for New Haven,
   Chicago State, Stonehill, Drake, Sacred Heart, Merrimack, Mercyhurst, Davidson, Presbyterian and St. Thomas (MN).
+- **Stadium fixes** (new in 5.3): the right town for Robert Morris (Moon Township), Stonehill, Mercyhurst, Wagner, West Florida,
+  New Haven, VMI, New Hampshire, UTRGV, Abilene Christian and Valparaiso; Wagner, Mercyhurst, West Florida, New Haven and
+  Chicago State play in a small school stadium and show their own team ratings.
 
 <p align="center"><img src="docs/img/site-league.jpg" alt="A league page on fcs-mod.online: this week's games, a news story and last week's scores" width="90%"></p>
 
@@ -295,17 +299,17 @@ FCS 2.0 to 5.0 took NCAA Football 14's place in RPCS3 instead. If you have one o
 Glory careers come along, and NCAA Football 14 gets back its own game data, the saves the first install moved aside
 and its line in the game list. An online league set up in 5.0 stays set up.
 
-**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.2, and
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.3, and
 data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 8.5 GB |
-| with College Football Revamped V21 | about 9.7 GB |
-| unmodded | about 11.0 GB |
+| with TheFloridaMan's FCS mod | about 9.0 GB |
+| with College Football Revamped V21 | about 10.2 GB |
+| unmodded | about 11.5 GB |
 
-Updating from 5.1 downloads about 58 MB; from 5.0 about 600 MB; from 4.0.1 about 1.4 GB; from 4.0.0 about 1.5 GB; from
-3.0.1, 3.0.0, 2.0.7 or 2.0.6 about 1.6 to 1.7 GB; from 2.0.5 about 1.9 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
+Updating from 5.2 downloads about 2 MB; from 5.1 about 565 MB; from 5.0 about 1.1 GB; from 4.0.1 about 1.9 GB; from 4.0.0
+about 2.0 GB; from 3.0.1, 3.0.0, 2.0.7 or 2.0.6 about 2.1 to 2.2 GB; from 2.0.5 about 2.4 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
 that stopped carries on where it left off. The game itself needs about 12.9 GB of free space. The downloaded files are
 not needed to play and may be deleted afterwards.
 
@@ -325,7 +329,7 @@ NCAA Football 14 is not affected.
 
 ### On a real PS3 (HEN or CFW)
 
-FCS Football 5.2 is for RPCS3; the PS3 version is updated separately. For now, the
+FCS Football 5.3 is for RPCS3; the PS3 version is updated separately. For now, the
 [FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest) patches your own `EBOOT.BIN` with
 the FCS 1.0 game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a roster save, for
 you to copy back to the console. Steps are in its [README](https://github.com/ericfox5/fcs-ps3-patcher#readme).
@@ -384,15 +388,16 @@ own. Road to Glory is played offline.
    If FCS Football is already installed, this only writes your sign-in and the league's network settings.
 3. Start FCS Football in RPCS3 and choose **Online Dynasty**. There is no PSN or RPCN sign-in.
 
-FCS 5.2, 5.1 and 5.0 join the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
+FCS 5.3, 5.2, 5.1 and 5.0 join the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
 together. FCS 4.0 and later can't open or join a league made with FCS 3.x or earlier: the league server keeps them
 apart. To finish an older league, play it with FCS 3.0.1.
 
 ## Known limits
 
-- FCS Football 5.2 is for RPCS3. The PS3 version is updated separately.
+- FCS Football 5.3 is for RPCS3. The PS3 version is updated separately.
 - Dynasties started before 5.2 keep the old spellings of Prairie View A&M, McNeese State, Valparaiso and St. Thomas (MN):
-  team names are stored in the dynasty save.
+  team names are stored in the dynasty save. Dynasties started before 5.3 keep the old stadium towns, stadiums and team
+  ratings for the same reason.
 - Draft classes are saved as `FCSF00026-DRAFT-...`. For Madden 25 to list one, rename its folder in RPCS3's savedata
   folder to `BLUS31159-DRAFT-...`.
 - The ESPN "Heisman Winner" page keeps its old name.
