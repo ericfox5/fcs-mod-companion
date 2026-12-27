@@ -6,8 +6,8 @@ Dynasty**: leagues play on a shared league server, so nobody has to run one at h
 **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
 update every time the league advances a week.
 
-**FCS Football 5.4** is for RPCS3. New in 5.4: Robert Morris and nine more teams play in small school stadiums instead of
-big-school ones. New in 5.3: the right stadium towns for Robert Morris and ten more teams, a small school
+**FCS Football 5.4** is for RPCS3. New in 5.4: 14 teams get their own home field (no more other schools' fields), and Robert
+Morris and nine more teams play in small school stadiums instead of big-school ones. New in 5.3: the right stadium towns for Robert Morris and ten more teams, a small school
 stadium for five teams that played in Colorado State's, and their own team ratings. New in 5.2: Robert Morris wears its real
 uniforms, 13 more teams get uniform updates, and four team names are spelled right. New in 5.1: FCS Football has its own entry in RPCS3, next to NCAA Football 14 and
 College Football Revamped (see [FCS Football next to NCAA Football 14](#fcs-football-next-to-ncaa-football-14)). New in
@@ -58,6 +58,10 @@ other mods.
 - **Small school stadiums** (new in 5.4): Robert Morris, Sacred Heart, Central Connecticut, Duquesne, Merrimack, Stonehill,
   Drake, Davidson, Presbyterian and St. Thomas (MN) play in small school stadiums instead of Notre Dame's, Delaware's and
   other big-school stadiums; St. Thomas plays outdoors.
+- **Home fields** (new in 5.4): Robert Morris, Sacred Heart, Duquesne, Merrimack, Stonehill, Drake, Davidson, Presbyterian,
+  St. Thomas (MN), Wagner, West Florida, Mercyhurst, New Haven and Chicago State get their own painted fields (end zones,
+  midfield logo and colours from photos of their real fields where we found them). New stadium names: Davidson College
+  Stadium, Sikorsky Credit Union Field (Sacred Heart) and SeatGeek Stadium in Bridgeview (Chicago State).
 
 <p align="center"><img src="docs/img/site-league.jpg" alt="A league page on fcs-mod.online: this week's games, a news story and last week's scores" width="90%"></p>
 
@@ -309,10 +313,10 @@ data-retail-1 for an unmodded game). How much depends on your game:
 | Your NCAA Football 14 | New install |
 |---|---|
 | with TheFloridaMan's FCS mod | about 9.6 GB |
-| with College Football Revamped V21 | about 10.7 GB |
-| unmodded | about 12.0 GB |
+| with College Football Revamped V21 | about 10.8 GB |
+| unmodded | about 12.1 GB |
 
-Updating from 5.3 downloads about 2 MB; from 5.2 about 510 MB; from 5.1 about 1.1 GB; from 5.0 about 1.6 GB; from 4.0.1 about 2.4 GB; from
+Updating from 5.3 downloads about 46 MB; from 5.2 about 555 MB; from 5.1 about 1.1 GB; from 5.0 about 1.7 GB; from 4.0.1 about 2.4 GB; from
 4.0.0 about 2.5 GB; from 3.0.1, 3.0.0, 2.0.7 or 2.0.6 about 2.6 to 2.7 GB; from 2.0.5 about 2.9 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
 that stopped carries on where it left off. The game itself needs about 12.9 GB of free space. The downloaded files are
 not needed to play and may be deleted afterwards.
@@ -401,7 +405,7 @@ apart. To finish an older league, play it with FCS 3.0.1.
 - FCS Football 5.4 is for RPCS3. The PS3 version is updated separately.
 - Dynasties started before 5.2 keep the old spellings of Prairie View A&M, McNeese State, Valparaiso and St. Thomas (MN):
   team names are stored in the dynasty save. Dynasties started before 5.3 keep the old stadium towns, stadiums and team
-  ratings for the same reason, and dynasties started before 5.4 keep the old stadiums.
+  ratings for the same reason, and dynasties started before 5.4 keep the old stadiums, fields and stadium names.
 - Draft classes are saved as `FCSF00026-DRAFT-...`. For Madden 25 to list one, rename its folder in RPCS3's savedata
   folder to `BLUS31159-DRAFT-...`.
 - The ESPN "Heisman Winner" page keeps its old name.
@@ -496,6 +500,8 @@ from your own copy of the game.
 - The 5.2 uniform updates use the uniform templates by Mith and the stripe template by YD. Robert Morris's chest wordmarks
   are lettered from Graduate (Eduardo Tunni) and Cinzel (Natanael Gama), SIL Open Font License; only the finished pictures
   are in the game, no font files. School marks belong to their schools.
+- The 5.4 home fields use the field template by Mith (grass, borders and sideline). School and conference marks belong
+  to their owners.
 
 ---
 
