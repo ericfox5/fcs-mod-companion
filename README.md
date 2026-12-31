@@ -1,12 +1,14 @@
 # FCS Online Dynasty
 
 **FCS Football** is NCAA Football 14 with the FCS teams, built from TheFloridaMan's FCS mod on Fang's 14Forever
-engine, for RPCS3. Since 3.0, FCS.exe installs the whole game, the FCS mod included. It brings back **Online
+engine, for RPCS3 and a real PS3. Since 3.0, FCS.exe installs the whole game, the FCS mod included. It brings back **Online
 Dynasty**: leagues play on a shared league server, so nobody has to run one at home. A league website at
 **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
 update every time the league advances a week.
 
-**FCS Football 5.5** is for RPCS3. New in 5.4: 14 teams get their own home field (no more other schools' fields), and Robert
+**FCS Football 5.6** is for RPCS3 and for a real PS3 (HEN or CFW). New in 5.6: the 64 high schools of
+[Road to Glory](#road-to-glory) are real ones, Wagner, Drake, Merrimack, Duquesne and more teams get uniforms made from game photos, a crash when going in and out of Play Now several times in one session is fixed, and FCS.exe
+can put the game on [a real PS3](#on-a-real-ps3-hen-or-cfw). New in 5.4: 14 teams get their own home field (no more other schools' fields), and Robert
 Morris and nine more teams play in small school stadiums instead of big-school ones. New in 5.3: the right stadium towns for Robert Morris and ten more teams, a small school
 stadium for five teams that played in Colorado State's, and their own team ratings. New in 5.2: Robert Morris wears its real
 uniforms, 13 more teams get uniform updates, and four team names are spelled right. New in 5.1: FCS Football has its own entry in RPCS3, next to NCAA Football 14 and
@@ -307,18 +309,18 @@ FCS 2.0 to 5.0 took NCAA Football 14's place in RPCS3 instead. If you have one o
 Glory careers come along, and NCAA Football 14 gets back its own game data, the saves the first install moved aside
 and its line in the game list. An online league set up in 5.0 stays set up.
 
-**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.5, and
+**What FCS.exe downloads:** the game data, from this repository's data releases (data-2.0.2 to data-5.6, and
 data-retail-1 for an unmodded game). How much depends on your game:
 
 | Your NCAA Football 14 | New install |
 |---|---|
-| with TheFloridaMan's FCS mod | about 9.6 GB |
-| with College Football Revamped V21 | about 10.8 GB |
-| unmodded | about 12.1 GB |
+| with TheFloridaMan's FCS mod | about 10.5 GB |
+| with College Football Revamped V21 | about 11.7 GB |
+| unmodded | about 13.0 GB |
 
-Updating from 5.4 downloads about 31 MB; from 5.3 about 77 MB; from 5.2 about 584 MB; from 5.1 about 1.1 GB; from 5.0 about 1.7 GB; from 4.0.1 or
-4.0.0 about 2.5 GB; from 3.0.1, 3.0.0, 2.0.7 or 2.0.6 about 2.7 to 2.8 GB; from 2.0.5 about 3.0 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
-that stopped carries on where it left off. The game itself needs about 12.9 GB of free space. The downloaded files are
+Updating from 5.5 or 5.4 downloads about 296 MB; from 5.3 about 920 MB; from 5.2 about 1.4 GB; from 5.1 about 2.0 GB; from 5.0 or 4.0.1
+about 2.5 GB; from 4.0.0 about 3.4 GB; from 2.0.5 to 3.0.1 about 3.5 to 3.8 GB; from 2.0.4 or older about 4.0 to 4.1 GB. You do not need to download those files yourself. FCS.exe checks every file before it uses it, and a download
+that stopped carries on where it left off. The game itself needs about 13 GB of free space. The downloaded files are
 not needed to play and may be deleted afterwards.
 
 **Your saves:** FCS Football's saves are its own (`FCSF00026-...`). Rosters and dynasties from FCS 1.0, the FCS mod
@@ -337,10 +339,16 @@ NCAA Football 14 is not affected.
 
 ### On a real PS3 (HEN or CFW)
 
-FCS Football 5.5 is for RPCS3; the PS3 version is updated separately. For now, the
-[FCS PS3 Patcher](https://github.com/ericfox5/fcs-ps3-patcher/releases/latest) patches your own `EBOOT.BIN` with
-the FCS 1.0 game patches (90-man rosters, jersey #0, any number) and puts the FCS 2026 roster into a roster save, for
-you to copy back to the console. Steps are in its [README](https://github.com/ericfox5/fcs-ps3-patcher#readme).
+FCS.exe also makes FCS Football for a real PS3: on its first page pick **A real PS3 (HEN or CFW)**. It becomes its own game next to
+your NCAA Football 14; your NCAA Football 14 and its saves are not changed. You need:
+
+- a PS3 with HEN or custom firmware and webMAN MOD, with about 12.4 GB free;
+- your NCAA Football 14 game folder on this PC (the one with `PS3_DISC.SFB` and `PS3_GAME`, copied from the PS3 or the one RPCS3 uses);
+- Sony's own 1.02 update file `EBOOT.BIN` of NCAA Football 14. FCS.exe can read it from your PS3; it only signs the new game with it.
+
+FCS.exe writes the files into a folder for you to copy, or sends them to the PS3 over your network (type its IP address; the PS3 must be on, at
+the XMB, with webMAN running). After the first part, start FCS Football once, quit to the XMB and run FCS.exe again: that sends the uniforms.
+Online leagues are for RPCS3 only; on the PS3 you play offline: dynasty, Road to Glory and Play Now.
 
 ## Road to Glory
 
@@ -357,8 +365,8 @@ Road to Glory is the third tile on the main menu, next to Play Now and Dynasty.
 **Start a career:**
 
 1. On the main menu choose **Road to Glory**, then **Create New Player**.
-2. Pick any position, kicker, punter and offensive line included. Under **Your School**, pick one of 64 made-up high
-   schools; each has its own uniform and logo, and the preview shows your player in it.
+2. Pick any position, kicker, punter and offensive line included. Under **Your School**, pick one of 64 real high
+   schools (16 per region), each with its own uniform and logo; the preview shows your player in it. Your opponents come from its region.
    Kickers, punters and linemen play high school with ratings that fit the Tendency you pick here (Power, Balanced,
    Accurate; Run Block, Balanced, Pass Block), and start college with them.
 3. Play your high school season. Good games earn recruiting points and scholarship offers.
@@ -366,6 +374,17 @@ Road to Glory is the third tile on the main menu, next to Play Now and Dynasty.
 5. Play his college career week by week: practice, play the games and reach the goals for his position. Kickers,
    punters and linemen get their own goals and earn Skill XP in practice too, and the camera stays close behind them
    from the first snap.
+
+<details><summary>The 64 high schools</summary>
+
+**Road to Glory high schools** (64 real schools, 16 per region; the menus use the short names in brackets where they differ):
+
+- **Northeast:** Bergen Catholic High School Crusaders, Oradell, NJ; Bishop Hendricken High School Hawks, Warwick, RI [Hendricken]; Central Catholic High School Vikings, Pittsburgh, PA; DeMatha Catholic High School Stags, Hyattsville, MD; Don Bosco Preparatory High School Ironmen, Ramsey, NJ; Imhotep Institute Charter High School Panthers, Philadelphia, PA; Iona Preparatory School Gaels, New Rochelle, NY; Middletown High School Cavaliers, Middletown, DE; Saint Frances Academy Panthers, Baltimore, MD [St. Frances]; Saint Joseph Regional High School Green Knights, Montvale, NJ [St. Joseph Reg.]; St. John's College High School Cadets, Washington, DC; St. Joseph's Preparatory School Hawks, Philadelphia, PA [St. Joe's Prep]; Thornton Academy Golden Trojans, Saco, ME; Wayne Hills High School Patriots, Wayne, NJ; Wayne Valley High School Indians, Wayne, NJ; Xaverian Brothers High School Hawks, Westwood, MA
+- **Southeast:** Bryant High School Hornets, Bryant, AR; Buford High School Wolves, Buford, GA; Carrollton High School Trojans, Carrollton, GA; Christopher Columbus High School Explorers, Miami, FL [Columbus]; Dutch Fork High School Silver Foxes, Irmo, SC; Edna Karr High School Cougars, New Orleans, LA; Highland Springs High School Springers, Highland Springs, VA; IMG Academy Ascenders, Bradenton, FL; Lakeland Senior High School Dreadnaughts, Lakeland, FL; St. Thomas Aquinas High School Raiders, Fort Lauderdale, FL [St. Thomas Aq.]; The Baylor School Red Raiders, Chattanooga, TN [Baylor]; Thomas County Central High School Yellow Jackets, Thomasville, GA [Thomas Central]; Thompson High School Warriors, Alabaster, AL; Trinity High School Shamrocks, Louisville, KY; Tupelo High School Golden Wave, Tupelo, MS; William Amos Hough High School Huskies, Cornelius, NC [Hough]
+- **Midwest:** Arrowhead High School Warhawks, Hartland, WI; Avon High School Eagles, Avon, OH; Bishop Watterson High School Eagles, Columbus, OH [Watterson]; Brandon Valley High School Lynx, Brandon, SD; Brother Rice High School Crusaders, Chicago, IL; Brownsburg High School Bulldogs, Brownsburg, IN; Cathedral High School Fighting Irish, Indianapolis, IN; Detroit Catholic Central High School Shamrocks, Novi, MI [Detroit CC]; Dowling Catholic High School Maroons, West Des Moines, IA; Edina High School Hornets, Edina, MN; Millard South High School Patriots, Omaha, NE; Mount Carmel High School Caravan, Chicago, IL; Olathe Northwest High School Ravens, Olathe, KS [Olathe NW]; Platte County High School Pirates, Platte City, MO; Princeton High School Vikings, Sharonville, OH; St. Edward High School Eagles, Lakewood, OH
+- **West:** Allen High School Eagles, Allen, TX; Basha High School Bears, Chandler, AZ; Bishop Gorman High School Gaels, Las Vegas, NV; Bixby High School Spartans, Bixby, OK; Cherry Creek High School Bruins, Greenwood Village, CO; Corner Canyon High School Chargers, Draper, UT; De La Salle High School Spartans, Concord, CA; Duncanville High School Panthers, Duncanville, TX; Kahuku High & Intermediate School Red Raiders, Kahuku, HI; Lake Oswego High School Lakers, Lake Oswego, OR; Mater Dei High School Monarchs, Santa Ana, CA; North Shore Senior High School Mustangs, Galena Park, TX; Puyallup High School Vikings, Puyallup, WA; Santa Margarita Catholic High School Eagles, Rancho Santa Margarita, CA; Sierra Canyon School Trailblazers, Chatsworth, CA; St. John Bosco High School Braves, Bellflower, CA
+
+</details>
 
 **Use Existing Player** starts a career as any player on any team's roster instead.
 
@@ -396,13 +415,17 @@ own. Road to Glory is played offline.
    If FCS Football is already installed, this only writes your sign-in and the league's network settings.
 3. Start FCS Football in RPCS3 and choose **Online Dynasty**. There is no PSN or RPCN sign-in.
 
-FCS 5.5, 5.4, 5.3, 5.2, 5.1 and 5.0 join the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
+FCS 5.6, 5.5, 5.4, 5.3, 5.2, 5.1 and 5.0 join the same leagues as FCS 4.0. Everyone in a league should play the same FCS version, so update
 together. FCS 4.0 and later can't open or join a league made with FCS 3.x or earlier: the league server keeps them
 apart. To finish an older league, play it with FCS 3.0.1.
 
 ## Known limits
 
-- FCS Football 5.5 is for RPCS3. The PS3 version is updated separately.
+- Online leagues are for RPCS3 only, not for a real PS3.
+- In RPCS3, the number on the right side of some helmets can show the number of another player on the field. The left side and
+  the back are correct, and on a real PS3 every helmet is correct. This is an emulator limit, not a problem with the mod.
+- A Road to Glory career that is still in its high school season from before 5.6 keeps its old school names; the uniforms and logos
+  are the real schools'.
 - Dynasties started before 5.2 keep the old spellings of Prairie View A&M, McNeese State, Valparaiso and St. Thomas (MN):
   team names are stored in the dynasty save. Dynasties started before 5.3 keep the old stadium towns, stadiums and team
   ratings for the same reason, and dynasties started before 5.4 keep the old stadiums, fields and stadium names.
@@ -487,14 +510,13 @@ from your own copy of the game.
 - Throwback helmets: uniform templates by Mith, stripe template by YD.
 - Road to Glory and Transfer Portal menu art by Eric Fox. Road to Glory high school uniforms use the uniform templates
   by Mith, the stripe template by YD and adidas WVN A1/Tiretread templates by Slab.
-- Road to Glory high school wordmarks are lettered with open-license fonts (SIL Open Font License): Graduate (Eduardo
-  Tunni), Black Ops One (James Grieshaber and Eben Sorkin), Anton and Bowlby One SC and Holtwood One SC (Vernon Adams),
-  Bungee (David Jonathan Ross), Alfa Slab One (JM Sole), Teko (Indian Type Foundry), Rye (Sorkin Type), Racing Sans
-  One (Pablo Impallari and Rodrigo Fuenzalida), Russo One (Jovanny Lemonad), Squada One (Admix Designs), Lobster and
-  Kaushan Script (Pablo Impallari), Staatliches (Brian LaRossa and Erica Carras), Saira Stencil One (Omnibus-Type)
-  and Mr Dafoe (Sudtipos). Only the finished pictures are in the game, no font files. The high school names and logos
-  are made up; the outfitter marks on their uniforms (Nike, adidas, Under Armour, New Balance, Jordan) belong to
-  their owners.
+- The 64 Road to Glory high schools are real schools. Their names, nicknames, logos and uniform designs belong to the schools; they
+  are used only to identify the schools in this free, non-commercial fan mod. No school is affiliated with, endorses or sponsors this
+  mod. The players are made up: no real players or rosters. The outfitter marks on the uniforms (Nike, adidas, Under Armour, New
+  Balance, Jordan) belong to their owners.
+- Some high school words are lettered with open-license fonts (SIL Open Font License): Graduate, Oswald, Anton, Bebas Neue, Fjalla One,
+  Zilla Slab, Staatliches, Chivo, Cinzel, Bitter, Changa One, Squada One, Rajdhani, Holtwood One SC, Alfa Slab One and Old Standard TT.
+  Only the finished pictures are in the game, no font files.
 - FOX score bug nickname art set in Sedgwick Ave Display by Kevin Burke and Pedro Vergani (SIL Open Font License 1.1).
   Only the finished pictures are in the game, no font files.
 - The 5.2 uniform updates use the uniform templates by Mith and the stripe template by YD. Robert Morris's chest wordmarks
