@@ -203,7 +203,7 @@ other mods.
 </tr>
 <tr>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/stephen-f-austin.png" width="48" height="48" alt="Lumberjacks" title="Lumberjacks"><br><sub>Stephen F. Austin</sub></td>
-<td align="center" valign="top" width="110"><img src="docs/img/teams/texas-am-commerce.png" width="48" height="48" alt="Lions" title="Lions"><br><sub>Texas A&amp;M-Commerce</sub></td>
+<td align="center" valign="top" width="110"><img src="docs/img/teams/texas-am-commerce.png" width="48" height="48" alt="Lions" title="Lions"><br><sub>East Texas A&amp;M</sub></td>
 <td align="center" valign="top" width="110"><img src="docs/img/teams/utrgv.png" width="48" height="48" alt="Vaqueros" title="Vaqueros"><br><sub>UTRGV</sub></td>
 </tr>
 </table>
