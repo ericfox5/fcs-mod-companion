@@ -6,6 +6,8 @@ Dynasty**: leagues play on a shared league server, so nobody has to run one at h
 **[fcs-mod.online](https://fcs-mod.online)** follows along: scores, standings, rosters, stats, recruiting and news
 update every time the league advances a week.
 
+Website: [ncaafootball14.com](https://ncaafootball14.com): all our mods, screenshots, team lists and install help. This mod: [FCS Football](https://ncaafootball14.com/mods/fcs/).
+
 **FCS Football 5.6** is for RPCS3 and for a real PS3 (HEN or CFW). New in 5.6: the 64 high schools of
 [Road to Glory](#road-to-glory) are real ones, Wagner, Drake, Merrimack, Duquesne and more teams get uniforms made from game photos, a crash when going in and out of Play Now several times in one session is fixed, and FCS.exe
 can put the game on [a real PS3](#on-a-real-ps3-hen-or-cfw). New in 5.4: 14 teams get their own home field (no more other schools' fields), and Robert
@@ -283,6 +285,8 @@ other mods.
 <!-- all-teams: end -->
 
 ## Install
+
+Step-by-step install help, and a ready-made prompt if you use an AI agent: [ncaafootball14.com/install](https://ncaafootball14.com/install/).
 
 You need: a Windows PC and RPCS3 (tested with version 0.0.29, build 15767) with your own NCAA Football 14
 (BLUS31159) and its 1.02 update. The game can be unmodded, or have College Football Revamped V21 or TheFloridaMan's
